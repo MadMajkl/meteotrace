@@ -157,6 +157,11 @@ object Vystrahy {
         val nadpisBourka: String,
         /** Nadpis upozornění na začátek deště — hotový z webu (`R42`). */
         val nadpisDest: String = "",
+        /**
+         * Nadpis, když radar u místa hlásí sníh (`druh: "snih"`, `R49`).
+         * Prázdný = zadání ze starší verze; pak nadpis deště, jako dřív.
+         */
+        val nadpisSnih: String = "",
     )
 
     /** Co se hlídá. `null` = nic; pak se práce vůbec neplánuje. */
@@ -194,6 +199,7 @@ object Vystrahy {
                 nadpis = m.optString("nadpis"),
                 nadpisBourka = m.optString("nadpisBourka"),
                 nadpisDest = m.optString("nadpisDest"),
+                nadpisSnih = m.optString("nadpisSnih"),
             )
             if (mista.size >= MAX_MIST) break
         }
@@ -220,7 +226,8 @@ object Vystrahy {
             for (m in co.mista) put(JSONObject()
                 .put("lat", m.lat).put("lon", m.lon).put("jmeno", m.jmeno)
                 .put("nadpis", m.nadpis).put("nadpisBourka", m.nadpisBourka)
-                .put("nadpisDest", m.nadpisDest))
+                .put("nadpisDest", m.nadpisDest)
+                .put("nadpisSnih", m.nadpisSnih))
         })
         .toString()
 
@@ -559,7 +566,11 @@ object Vystrahy {
             if (stav != "dest" || bourka || ted - naposledy <= ticho) return
 
             val text = o.optString("text").takeIf { it.isNotEmpty() && it != "null" } ?: return
-            zazvon(ctx, id, m.nadpisDest.ifBlank { m.nadpis }, text, KANAL_DEST)
+            // 🚨 Sníh má svůj nadpis (Miki 30. 11. 2026: „nerozlišuje to
+            // srážky na déšť a sníh"). O sněhu rozhoduje server (`druh`),
+            // obal jen vybere hotový nadpis z webu.
+            val nadpis = if (o.optString("druh") == "snih") m.nadpisSnih.ifBlank { m.nadpisDest } else m.nadpisDest
+            zazvon(ctx, id, nadpis.ifBlank { m.nadpis }, text, KANAL_DEST)
         }
 
         /** `49.5302,12.9441;49.7384,13.3736` — tvar čte `mistaZDotazu` na serveru. */

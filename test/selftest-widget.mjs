@@ -12,10 +12,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { widgetModel, skyKey, SKY, WIDGET_PARAMS, WIDGET_HOURS } from '../web/lib/widget.js';
+import { readFileSync } from 'node:fs';
+
+import { widgetModel, skyKey, SKY, WIDGET_PARAMS, WIDGET_HOURS, PLATNOST_RADARU_MS } from '../web/lib/widget.js';
 import { buildStationView } from '../web/lib/station.js';
 import { METRIC, IMPERIAL, formatTempShort } from '../web/lib/units.js';
-import { stavWidget } from '../server/widget.js';
+import { stavWidget, CEKANI_NA_RADAR_MS } from '../server/widget.js';
+import { serveProxy, zapomenVypadky } from '../server/proxy.js';
+import { createCache } from '../web/lib/ttl-cache.js';
 import { UPSTREAMS } from '../web/lib/upstreams.js';
 
 /** Praha v září: +2 h. */
@@ -262,4 +266,140 @@ test('🚨 katalog: poloha, jazyk i jednotky jsou v klíči cache', () => {
   // Kdyby nebyly, dostal by druhý tazatel widget prvního: cizí místo, cizí jazyk.
   assert.deepEqual([...UPSTREAMS.widget.params].sort(), ['lang', 'lat', 'lon', 'units']);
   assert.equal(UPSTREAMS.widget.builder, 'meteoWidget');
+});
+
+/* ── „teď" podle radaru (R53) ───────────────────────────────────────── */
+
+/** Odpověď `/api/storm` pro bod: jen to, co čte `coHlasiRadar`. */
+const radarOdpoved = (dest, navic = {}) => ({ stav: 'klid', bourka: null, dest, ...navic });
+const SNEZI = radarOdpoved({ stav: 'prsi', druh: 'snih' });
+const PRSI = radarOdpoved({ stav: 'prsi' });
+const BOURKA = radarOdpoved({ stav: 'sucho' }, { stav: 'bourka', bourka: { za: 0, km: 1 } });
+/** Zataženo, sucho: model srážky nevidí. */
+const ZATAZENO = () => predpoved({ current: { weather_code: 3 }, hodina: () => ({ weather_code: 3 }) });
+
+test('🚨 radar vidí sníh, model ne: widget říká „Sněžení" a odkud to má', () => {
+  const w = model(ZATAZENO(), { radar: SNEZI });
+  assert.equal(w.popis, 'Sněžení');
+  assert.equal(w.veta, 'Sněží podle radaru ČHMÚ',
+    'vedle „Sněžení" nesmí stát „Příštích 12 hodin nic nespadne" z předpovědi');
+  assert.equal(w.vetaDo, TED + PLATNOST_RADARU_MS, 'pozorování platí krátce, ne dvanáct hodin');
+  // Totéž co meteostanice — ikona i slovo.
+  const s = buildStationView({ forecast: ZATAZENO(), lang: 'cs', units: METRIC, nowMs: TED, radar: SNEZI });
+  assert.equal(w.ikona, s.current.icon);
+  assert.equal(w.popis, s.current.condition);
+});
+
+test('🚨 věta JMENUJE jev — úzký widget 4×1 má jen ji, bez slova; anglicky taky', () => {
+  const dest = model(ZATAZENO(), { radar: PRSI });
+  assert.deepEqual([dest.popis, dest.veta], ['Déšť', 'Prší podle radaru ČHMÚ']);
+  const bourka = model(ZATAZENO(), { radar: BOURKA });
+  assert.deepEqual([bourka.popis, bourka.veta], ['Bouřka', 'Bouřka podle radaru ČHMÚ']);
+  const en = model(ZATAZENO(), { radar: SNEZI, lang: 'en' });
+  assert.deepEqual([en.popis, en.veta], ['Snow', 'Snowing, per ČHMÚ radar']);
+});
+
+test('🚨 radar jen přidává: „sucho" z radaru ani srážky z modelu se nemění', () => {
+  const bez = model(ZATAZENO());
+  const sucho = model(ZATAZENO(), { radar: radarOdpoved({ stav: 'sucho' }) });
+  assert.deepEqual({ ...sucho }, { ...bez });
+  // Model už sněží → jeho věta i slovo zůstávají (nesou sílu a konec).
+  const f = predpoved({
+    current: { weather_code: 73 },
+    hodina: (i) => (i >= 12 && i < 16 ? { weather_code: 73, precipitation_probability: 90, precipitation: 1.5 } : {}),
+  });
+  assert.deepEqual(model(f, { radar: SNEZI }), model(f));
+});
+
+test('server: radar se ptá na bod widgetu a v jazyce appky', async () => {
+  const dotazy = [];
+  const r = await stavWidget({
+    fetchImpl: falesnyFetch(ZATAZENO()), base: UPSTREAMS.widget.base, nowMs: TED,
+    params: { lat: '49.53', lon: '12.94', lang: 'cs', units: 'metric' },
+    radar: async (bod) => { dotazy.push(bod); return SNEZI; },
+  });
+  assert.deepEqual(dotazy, [{ lat: 49.53, lon: 12.94, lang: 'cs' }]);
+  assert.equal(r.widget.popis, 'Sněžení');
+});
+
+test('🚨 server: radar, který selže nebo se zasekne, widget nezastaví — platí model', async () => {
+  const zaklad = { fetchImpl: falesnyFetch(ZATAZENO()), base: UPSTREAMS.widget.base, nowMs: TED, params: { lat: '49.53', lon: '12.94', lang: 'cs' } };
+  const bez = (await stavWidget(zaklad)).widget;
+  const chyba = await stavWidget({ ...zaklad, radar: async () => { throw new Error('ČHMÚ spí'); } });
+  assert.deepEqual(chyba.widget, bez);
+  const nesmysl = await stavWidget({ ...zaklad, radar: async () => 'ahoj' });
+  assert.deepEqual(nesmysl.widget, bez);
+  const zacatek = Date.now();
+  const zasekly = await stavWidget({ ...zaklad, cekaniNaRadarMs: 50, radar: () => new Promise(() => {}) });
+  assert.deepEqual(zasekly.widget, bez);
+  assert.ok(Date.now() - zacatek < 2000, 'na zaseknutý radar se čeká jen do limitu');
+  assert.ok(CEKANI_NA_RADAR_MS > 0 && CEKANI_NA_RADAR_MS <= 8000, 'limit musí nechat čas na předpověď (funkce má 10 s)');
+});
+
+/* ── celou cestou proxy, na skutečném podkladu ČHMÚ z 26. 11. 2026 ──── */
+
+const TYN = JSON.parse(readFileSync(new URL('./data/snih-tyn-2026-11-26.json', import.meta.url), 'utf8'));
+
+/** Open-Meteo pro Týn kolem 26. 11.: zataženo, sucho, kolem nuly (+1 h). */
+function predpovedTyn(nowMs) {
+  const zacatek = Date.UTC(2026, 10, 25, 23);   // 26. 11. 00:00 místního
+  const H = {
+    time: [], temperature_2m: [], apparent_temperature: [], relative_humidity_2m: [],
+    precipitation_probability: [], precipitation: [], weather_code: [], cloud_cover: [],
+    wind_speed_10m: [], wind_direction_10m: [], uv_index: [],
+    cloud_cover_low: [], cloud_cover_mid: [], cloud_cover_high: [],
+    direct_radiation: [], shortwave_radiation: [],
+  };
+  for (let i = 0; i < 48; i += 1) {
+    H.time.push(new Date(zacatek + i * 3600_000 + 3600_000).toISOString().slice(0, 16));
+    H.temperature_2m.push(0.2); H.apparent_temperature.push(-3); H.relative_humidity_2m.push(90);
+    H.precipitation_probability.push(10); H.precipitation.push(0); H.weather_code.push(3);
+    H.cloud_cover.push(100); H.wind_speed_10m.push(6); H.wind_direction_10m.push(90); H.uv_index.push(0);
+    H.cloud_cover_low.push(100); H.cloud_cover_mid.push(80); H.cloud_cover_high.push(50);
+    H.direct_radiation.push(0); H.shortwave_radiation.push(40);
+  }
+  assert.ok(nowMs > zacatek && nowMs < zacatek + 24 * 3600_000);
+  return {
+    utc_offset_seconds: 3600, timezone: 'Europe/Prague', elevation: 360,
+    current: { temperature_2m: 0.2, apparent_temperature: -3, weather_code: 3, cloud_cover_low: 100, cloud_cover_mid: 80, cloud_cover_high: 50, direct_radiation: 0, shortwave_radiation: 40 },
+    hourly: H,
+    daily: { time: ['2026-11-26', '2026-11-27'], weather_code: [3, 3], temperature_2m_max: [1, 1], temperature_2m_min: [-1, -2], precipitation_probability_max: [20, 20], sunrise: ['2026-11-26T07:35', '2026-11-27T07:36'], sunset: ['2026-11-26T16:08', '2026-11-27T16:07'] },
+  };
+}
+
+const widgetPresProxy = async (k, { omezovacPlny = false } = {}) => {
+  zapomenVypadky();
+  const { nowMs, podklad } = TYN[k];
+  const dotazy = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    dotazy.push(u);
+    // Teplota pro rozhodnutí o sněhu (`R49`): mrzne.
+    const telo = /wet_bulb/.test(u.searchParams.get('current') || '')
+      ? { current: { temperature_2m: 0.1, wet_bulb_temperature_2m: -0.6 } }
+      : predpovedTyn(nowMs);
+    return { ok: true, status: 200, json: async () => telo };
+  };
+  const deps = {
+    cache: createCache({ maxEntries: 20 }),
+    fetchImpl,
+    now: () => nowMs,
+    builders: { chmiBourka: async () => podklad, meteoWidget: stavWidget },
+  };
+  const r = await serveProxy({
+    pathname: '/api/widget', method: 'GET', clientIp: '203.0.113.9',
+    params: new URLSearchParams({ lat: String(TYN.misto.lat), lon: String(TYN.misto.lon), lang: 'cs', units: 'metric' }),
+  }, deps);
+  return { r, dotazy };
+};
+
+test('🚨 skutečný den, celou cestou proxy: Týn 11:20 zataženo, 12:00 sněžení „podle radaru ČHMÚ"', async () => {
+  const pred = await widgetPresProxy('pred');
+  assert.equal(pred.r.status, 200);
+  assert.equal(pred.r.body.widget.popis, 'Zataženo');
+  const snezi = await widgetPresProxy('snezi');
+  assert.equal(snezi.r.body.widget.popis, 'Sněžení');
+  assert.equal(snezi.r.body.widget.veta, 'Sněží podle radaru ČHMÚ');
+  assert.ok(snezi.dotazy.some((u) => /wet_bulb/.test(u.searchParams.get('current') || '')),
+    'o sněhu rozhoduje teplota v místě, stejně jako u upozornění');
 });

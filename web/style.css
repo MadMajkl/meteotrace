@@ -685,6 +685,9 @@ main {
 .now-icon { font-size: 60px; line-height: 1; }
 .now-temp { font-size: 46px; font-weight: 300; letter-spacing: -.03em; }
 .now-cond { font-size: 17px; }
+/* Značka „radar" za slovem počasí: menší a tišší, ať se čte jako poznámka.
+   ⚠️ Smí se zalomit pod slovo, ale nikdy uprostřed. */
+.now-zdroj { margin-left: 2px; font-size: 13px; color: var(--text-soft); white-space: nowrap; }
 .now-feels { margin-top: 2px; font-size: 14px; color: var(--text-soft); }
 
 /* 🚨 Teplota se NESMÍ zlomit. Na 320 px s „−12 °C" a terčem „Tady" vedle

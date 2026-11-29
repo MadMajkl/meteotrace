@@ -85,7 +85,9 @@ export default {
     phoneWatchesNothing: 'Telefon zatím nic nehlídá, přestože jsou upozornění zapnutá. Zavři appku a otevři ji znovu.',
     storm: 'Bouřky podle radaru',
     // Začátek deště (R42) — u hlídaných míst, z téhož radaru.
-    rain: 'Začátek deště podle radaru',
+    // „Déšť a sníh“ (30. 11. 2026): hlídání vidí od R49 i sníh a Miki
+    // ohlásil, že upozornění srážky na déšť a sníh nerozlišují.
+    rain: 'Déšť a sníh podle radaru',
     stormOn: 'Upozorňovat',
     stormOff: 'Neupozorňovat',
     // Stav na pozadí (R37). 🚨 Nic z toho nesmí mlčet: zprávy dvakrát
@@ -192,6 +194,9 @@ export default {
   // lehčí, ale věta říká, co dělat. Zdroj se přidává z `storm.source`.
   rain: {
     title: 'Déšť — {place}',
+    // Nadpis, když server pošle `druh: 'snih'` — vedle věty o sněhu nesmí
+    // stát „Déšť“ (Miki 30. 11. 2026: „nerozlišuje to srážky na déšť a sníh“).
+    snowTitle: 'Sněžení — {place}',
     coming: 'Asi za {min} min tu začne pršet.',
     soon: 'Do 10 minut tu začne pršet.',
     advice: 'Prádlo a zvířata pod střechu.',
@@ -448,6 +453,11 @@ export default {
     pressureLocal: 'v místě {value}',
     elevation: '{value} n. m.',
     updated: 'Aktualizováno {time}',
+    // Za slovem počasí, když ho dosadil radar ČHMÚ místo modelu (`radar-now.js`).
+    // ⚠️ Jen značka: vedle teploty a „Tady" je na 320 px místo na ~140 px.
+    // Celá věta (a citace ČHMÚ, CC BY 4.0) jde do řádku „Aktualizováno".
+    byRadar: 'radar',
+    radarSource: 'srážky teď podle radaru ČHMÚ',
   },
 
   forecast: {
@@ -711,6 +721,9 @@ export default {
     title: 'Cesta „{name}“',
     calm: 'Odjezd v {time}: po celé cestě sucho, {range}.',
     rain: 'Odjezd v {time}: déšť na {n} z {total} míst po cestě, {range}.',
+    // Totéž v mrazu. Smíšené: část bodů prší, část sněží.
+    snow: 'Odjezd v {time}: sněžení na {n} z {total} míst po cestě, {range}.',
+    mixed: 'Odjezd v {time}: déšť nebo sníh na {n} z {total} míst po cestě, {range}.',
     hazard: 'Odjezd v {time}: kolem {at} {what} ({temp}).',
     wind: 'Odjezd v {time}: silný vítr po cestě, až {wind}.',
     better: ' Vyjeď v {time} a mineš to.',
@@ -754,6 +767,15 @@ export default {
     keepsSnowing: 'Příštích 12 hodin bude sněžit',
     // ⚠️ Ne „bez deště": v zimě by to byla polopravda — sníh je taky srážka.
     dry: 'Příštích 12 hodin nic nespadne',
+    // „Teď" podle radaru (R51 i na ploše, R53). Věta zároveň cituje zdroj
+    // (CC BY 4.0) a vysvětlí, proč widget hlásí sníh, který předpověď nevidí.
+    // ⚠️ Kdy to přestane, radar neví — proto žádné „od" ani „do".
+    // 🚨 Věta jev JMENUJE, i když velký widget má nad ní „Sněžení": úzký
+    // 4×1 slovo nemá, jen větu, a „Teď podle radaru ČHMÚ" tam neřeklo, co
+    // padá (náhled na emulátoru 30. 11. 2026).
+    radarSnow: 'Sněží podle radaru ČHMÚ',
+    radarRain: 'Prší podle radaru ČHMÚ',
+    radarStorm: 'Bouřka podle radaru ČHMÚ',
   },
 
   warnings: {

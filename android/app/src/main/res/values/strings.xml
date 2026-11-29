@@ -25,8 +25,8 @@
 
     <!-- Začátek deště z radaru (R42). Vlastní kanál s nižší důležitostí než
          výstrahy: déšť není nebezpečí a v přeháňkách je častý. -->
-    <string name="kanal_dest">Začátek deště</string>
-    <string name="kanal_dest_popis">Kdy u hlídaného místa začne pršet, podle radaru ČHMÚ.</string>
+    <string name="kanal_dest">Začátek deště a sněžení</string>
+    <string name="kanal_dest_popis">Kdy u hlídaného místa začne pršet nebo sněžit, podle radaru ČHMÚ.</string>
 
     <!--
         Widget na ploše (R29). Tyhle texty ukazuje VÝBĚR WIDGETŮ, tedy systém —

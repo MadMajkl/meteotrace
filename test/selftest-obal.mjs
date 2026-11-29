@@ -1283,6 +1283,24 @@ test('🌧 web posílá obalu volbu deště a nadpis, obal je čte týmiž jmén
   assert.match(kt, /optString\("nadpisDest"\)/);
 });
 
+test('❄ sníh má vlastní nadpis: web ho posílá, obal ho čte, ukládá a vybírá podle druhu ze serveru', () => {
+  // Miki 30. 11. 2026: „nerozlišuje to srážky na déšť a sníh". Věta ze
+  // serveru o sněhu mluvila od R49, nadpis ale pořád hlásil „Déšť".
+  const app = bezKomentaru(readFileSync(join(WEB, 'app.js'), 'utf8'));
+  const fn = /function zapisHlidani\(\)[\s\S]*?\n\}/.exec(app)?.[0] || '';
+  assert.match(fn, /nadpisSnih: tf\('rain\.snowTitle'/);
+  const kt = bezKomentaru(KT('Vystrahy.kt'));
+  assert.match(kt, /nadpisSnih = m\.optString\("nadpisSnih"\)/, 'obal nadpis sněhu nečte');
+  assert.match(kt, /\.put\("nadpisSnih", m\.nadpisSnih\)/, 'obal nadpis sněhu neuloží — po restartu telefonu by zmizel');
+  const zvon = /private fun zpracujDest[\s\S]*?\n {8}\}/.exec(kt)?.[0] || '';
+  assert.match(zvon, /if \(o\.optString\("druh"\) == "snih"\) m\.nadpisSnih\.ifBlank \{ m\.nadpisDest \} else m\.nadpisDest/);
+  for (const soubor of ['values/strings.xml', 'values-en/strings.xml']) {
+    const xml = readFileSync(join(RES, soubor), 'utf8');
+    const jmeno = /name="kanal_dest">([^<]*)</.exec(xml)?.[1] || '';
+    assert.match(jmeno, /sněž|snow/i, `${soubor}: kanál se jmenuje jen podle deště: „${jmeno}"`);
+  }
+});
+
 test('🗺 offline mapa: protokol se dívá do telefonu DŘÍV než na síť, bez sítě vrátí uložený popis archivu', () => {
   const map = bezKomentaru(readFileSync(join(WEB, 'map.js'), 'utf8'));
   const proto = /maplibregl\.addProtocol\('pmtiles', async \(params, abort\) => \{[\s\S]*?\n {6}\}\);/.exec(map)?.[0] || '';
@@ -1329,7 +1347,7 @@ test('🌧 déšť má vlastní kanál s nižší důležitostí a mlčí, když
   // Paměť deště se počítá i z „prsi" — v přeháňkách by jinak zvonilo pořád.
   assert.match(fn, /if \(stav != "dest" && stav != "prsi"\) return/);
   // A zvoní OPRAVDU na kanál deště, ne na kanál výstrah s vysokou důležitostí.
-  assert.match(fn, /zazvon\(ctx, id, m\.nadpisDest\.ifBlank \{ m\.nadpis \}, text, KANAL_DEST\)/,
+  assert.match(fn, /zazvon\(ctx, id, nadpis\.ifBlank \{ m\.nadpis \}, text, KANAL_DEST\)/,
     'déšť zvoní kanálem výstrah — vyrušil by jako bouřka a nedal by se vypnout zvlášť');
   for (const soubor of ['values/strings.xml', 'values-en/strings.xml']) {
     const xml = readFileSync(join(RES, soubor), 'utf8');

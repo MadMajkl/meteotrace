@@ -90,6 +90,12 @@ const SCENARE = [
     current: { weather_code: 73, temperature_2m: -3.2, apparent_temperature: -8 },
   }), poledne],
   ['Mlha', 'Ústí nad Labem', predpoved({ kod: 45, current: { weather_code: 45, cloud_cover_low: 100, direct_radiation: 0 } }), poledne],
+  // „Teď" podle radaru (`R53`): model hlásí zataženo, radar ČHMÚ sníh —
+  // jako Týn 26. 11. 2026. Věta říká, odkud to máme.
+  ['Sněží podle radaru', 'Horšovský Týn', predpoved({
+    kod: 3, max: 1, min: -2,
+    current: { weather_code: 3, temperature_2m: 0.2, apparent_temperature: -3.4, cloud_cover_low: 100, direct_radiation: 0 },
+  }), poledne, 'cs', { stav: 'klid', bourka: null, dest: { stav: 'prsi', druh: 'snih' } }],
   // ⚠️ Poslední a anglicky: z něj se dělá obrázek náhledu pro výběr widgetů
   // na Androidu < 12 (`--ez export true`). Obrázek je jeden pro všechny
   // jazyky systému, tak v referenčním jazyce appky.
@@ -99,13 +105,13 @@ const SCENARE = [
   }), poledne, 'en'],
 ];
 
-const vzorky = SCENARE.map(([nazev, misto, forecast, nowMs, lang = 'cs']) => ({
+const vzorky = SCENARE.map(([nazev, misto, forecast, nowMs, lang = 'cs', radar = null]) => ({
   nazev,
   misto,
   // Obsah se stavěl „v minulosti" (20. 9. 2026); ladicí obrazovka ho posune
   // do teď, aby obal hodiny nezahodil jako uplynulé.
   posunoutDoTed: true,
-  data: widgetModel({ forecast, lang, units: METRIC, nowMs }),
+  data: widgetModel({ forecast, lang, units: METRIC, nowMs, radar }),
 }));
 
 mkdirSync(dirname(CIL), { recursive: true });

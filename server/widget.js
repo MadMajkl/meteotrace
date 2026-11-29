@@ -16,6 +16,13 @@ import { METRIC, IMPERIAL, UK_MIX } from '../web/lib/units.js';
 import { isUsablePoint } from '../web/lib/geo-query.js';
 import { LANG_NAMES } from '../web/lib/i18n.js';
 
+/**
+ * Nejdéle tak dlouho se čeká na radar. 🚨 Widget bez radaru je pořád widget
+ * (model jako dřív); widget, který nedorazí, protože radar se studeným
+ * startem stahuje snímky, je prázdná plocha.
+ */
+export const CEKANI_NA_RADAR_MS = 6000;
+
 /** Jednotky chodí jako jméno sady, ne jako rozepsaná trojice (jako u zprávy). */
 const SADY = { metric: METRIC, imperial: IMPERIAL, uk: UK_MIX };
 
@@ -25,9 +32,11 @@ const SADY = { metric: METRIC, imperial: IMPERIAL, uk: UK_MIX };
  * @param {string} a.base        adresa z katalogu (Open-Meteo forecast)
  * @param {number} a.nowMs
  * @param {URLSearchParams|object} a.params   dotaz od obalu
+ * @param {Function} [a.radar]  `({lat, lon, lang}) → odpověď /api/storm` pro bod,
+ *   dodává proxy (`R53`). Chybí, selže nebo nestihne → widget podle modelu.
  * @returns {Promise<object>}  obsah widgetu, nebo `{ widget: null, duvod }`
  */
-export async function stavWidget({ fetchImpl, base, nowMs, params, log = () => {} }) {
+export async function stavWidget({ fetchImpl, base, nowMs, params, radar = null, cekaniNaRadarMs = CEKANI_NA_RADAR_MS, log = () => {} }) {
   const p = params instanceof URLSearchParams ? params : new URLSearchParams(params || {});
   const lat = Number(p.get('lat'));
   const lon = Number(p.get('lon'));
@@ -53,6 +62,9 @@ export async function stavWidget({ fetchImpl, base, nowMs, params, log = () => {
   url.searchParams.set('longitude', String(lon));
   for (const [k, v] of Object.entries(WIDGET_PARAMS)) url.searchParams.set(k, v);
 
+  // Radar SOUBĚŽNĚ s předpovědí, ne po ní — widget nesmí čekat dvakrát.
+  const radarBodu = nactiRadar(radar, { lat, lon, lang }, cekaniNaRadarMs, log);
+
   let data;
   try {
     const res = await fetchImpl(url.toString());
@@ -62,7 +74,28 @@ export async function stavWidget({ fetchImpl, base, nowMs, params, log = () => {
     return prazdno(`předpověď se nestáhla: ${e.message}`);
   }
 
-  const widget = widgetModel({ forecast: data, lang, units, nowMs });
+  const widget = widgetModel({ forecast: data, lang, units, nowMs, radar: await radarBodu });
   if (!widget) return prazdno('předpověď nemá teplotu');
   return { widget };
+}
+
+/**
+ * Odpověď radaru pro bod, nebo `null`. Nikdy nehodí a nikdy nečeká víc
+ * než `CEKANI_NA_RADAR_MS`.
+ */
+async function nactiRadar(radar, bod, cekaniMs, log) {
+  if (typeof radar !== 'function') return null;
+  let casovac;
+  const limit = new Promise((resolve) => {
+    casovac = setTimeout(() => { log('widget: radar nestihl, beru model'); resolve(null); }, cekaniMs);
+  });
+  try {
+    const odpoved = await Promise.race([
+      Promise.resolve().then(() => radar(bod)).catch((e) => { log('widget: radar selhal, beru model', { chyba: e.message }); return null; }),
+      limit,
+    ]);
+    return odpoved && typeof odpoved === 'object' ? odpoved : null;
+  } finally {
+    clearTimeout(casovac);
+  }
 }

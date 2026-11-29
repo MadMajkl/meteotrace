@@ -29,6 +29,7 @@ import { weatherKey, weatherKeyWithClouds } from './weather-code.js';
 import { formatTempShort } from './units.js';
 import { buildStationView, FORECAST_PARAMS } from './station.js';
 import { momentParts } from './when.js';
+import { KOD_SNIH, KOD_BOURKA } from './radar-now.js';
 
 /**
  * Co se stahuje. Tatáž sada jako pro meteostanici — jinak by widget neměl
@@ -112,6 +113,13 @@ function kdy(ms, nowMs, timeZone, lang) {
   return tf('when.date', { date: p.date, time: p.time }, lang);
 }
 
+/**
+ * Jak dlouho platí věta „Sněží podle radaru". Widget se obnovuje po půl
+ * hodině; když obnova nepřijde (bez sítě), pozorování staré tři čtvrtě
+ * hodiny už nic neříká a obal větu schová.
+ */
+export const PLATNOST_RADARU_MS = 45 * 60 * 1000;
+
 /** Padá sníh? Mrznoucí déšť je pořád déšť — padá jako voda. */
 function jeSnih(code) {
   return ['snow', 'heavySnow', 'snowShowers'].includes(weatherKey(code));
@@ -132,6 +140,15 @@ function jeSnih(code) {
  */
 function vetaOSrazkach(view, nowMs, lang) {
   const tz = view.timeZone;
+  // 🚨 Srážky dosadil radar (`R53`) — předpověď o nich neví, takže by věta
+  // z ní tvrdila „Příštích 12 hodin nic nespadne" vedle „Sněžení". Kdy to
+  // přestane, radar neví; věta proto řekne jen, odkud to máme. Platí do
+  // `PLATNOST_RADARU_MS`: radar je pozorování, ne předpověď.
+  if (view.current.podleRadaru) {
+    const kod = view.current.code;
+    const klic = kod === KOD_BOURKA ? 'widget.radarStorm' : kod === KOD_SNIH ? 'widget.radarSnow' : 'widget.radarRain';
+    return { text: t(klic, lang), do: nowMs + PLATNOST_RADARU_MS };
+  }
   const dvanactHodin = nowMs + 12 * 3600 * 1000;
   const cs = view.clearSoon;
   if (cs?.prsiTed) {
@@ -158,10 +175,12 @@ function vetaOSrazkach(view, nowMs, lang) {
  * @param {string} a.lang
  * @param {object} a.units
  * @param {number} a.nowMs
+ * @param {object} [a.radar]  odpověď `/api/storm` pro bod — „teď" podle radaru
+ *   stejně jako na meteostanici (`R51`, `R53`). Bez ní platí model.
  * @returns {object|null}  `null` = nemáme co ukázat (obal nechá poslední stav)
  */
-export function widgetModel({ forecast, lang = 'en', units, nowMs }) {
-  const view = buildStationView({ forecast, lang, units, nowMs, hours: WIDGET_HOURS + 1 });
+export function widgetModel({ forecast, lang = 'en', units, nowMs, radar = null }) {
+  const view = buildStationView({ forecast, lang, units, nowMs, hours: WIDGET_HOURS + 1, radar });
   if (!view) return null;
 
   const c = view.current;

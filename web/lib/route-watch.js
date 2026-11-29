@@ -35,8 +35,24 @@ import { asLocationList, hoursToMs } from './route-adapter.js';
 import { formatTempRange, formatWind } from './units.js';
 import { isUsablePoint } from './geo-query.js';
 import { clock } from './when.js';
+import { MRZNE_T } from './rain-watch.js';
 
 const MIN = 60000;
+
+/** Jevy, které padají jako sníh. Mrznoucí déšť je déšť — padá jako voda. */
+const SNIH = new Set(['snow', 'heavySnow', 'snowShowers']);
+const DEST = new Set(['rain', 'heavyRain', 'rainShowers', 'freezingRain', 'drizzle', 'thunderstorm', 'hailstorm']);
+
+/**
+ * Padá v bodě sníh? Rozhoduje jev; když srážky nenese (zataženo, ale
+ * pravděpodobnost nad prahem), rozhodne teplota — tentýž práh jako
+ * hlídání srážek z radaru (`MRZNE_T`, `R49`).
+ */
+export function padaSnih(p) {
+  if (SNIH.has(p?.key)) return true;
+  if (DEST.has(p?.key)) return false;
+  return Number.isFinite(p?.tempC) && p.tempC <= MRZNE_T;
+}
 const DEN = 86400000;
 
 /** Nejvýš tolik bodů. Víc by natáhlo adresu dotazu a nic by to nepřidalo. */
@@ -233,7 +249,12 @@ export function textCesty({ forecast, vzorky, odjezdMs, nowMs, lang = 'en', unit
     const naraz = Math.max(...znamo.map((p) => Math.max(p.windKmh || 0, p.gustKmh || 0)));
     text = tf('routeWatch.wind', { time: kdy, wind: formatWind(naraz, units, lang) }, lang);
   } else if (s.rainCount > 0) {
-    text = tf('routeWatch.rain', { time: kdy, n: s.rainCount, total: s.total, range }, lang);
+    // 🚨 Sníh není déšť (Miki 30. 11. 2026). Bod s pravděpodobnými
+    // srážkami se rozdělí podle jevu, a když jev srážky nenese (zataženo
+    // s 55 %), podle teploty — týž práh jako hlídání z radaru (`MRZNE_T`).
+    const snezi = znamo.filter((p) => p.rain && padaSnih(p)).length;
+    const klic = snezi === 0 ? 'routeWatch.rain' : snezi === s.rainCount ? 'routeWatch.snow' : 'routeWatch.mixed';
+    text = tf(klic, { time: kdy, n: s.rainCount, total: s.total, range }, lang);
   } else {
     text = tf('routeWatch.calm', { time: kdy, range }, lang);
   }

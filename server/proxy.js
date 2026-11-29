@@ -167,6 +167,23 @@ async function teplotaProSnih(digest, params, nowMs, { fetchImpl, cache, log }) 
   return vice ? vsechna : vsechna[0];
 }
 
+/**
+ * Dotaz na jinou službu téže proxy zevnitř stavitele. Vrací tělo, nebo
+ * `null` (cokoli jiného než 200).
+ */
+async function vnitrniDotaz(req, deps, sluzba, params) {
+  const odpoved = await serveProxy({
+    pathname: API_PREFIX + sluzba,
+    params: new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])),
+    method: 'GET',
+    env: req.env,
+    clientIp: req.clientIp,
+    origin: '',
+    interni: true,
+  }, deps);
+  return odpoved.status === 200 ? odpoved.body : null;
+}
+
 export async function serveProxy(req, deps) {
   const { cache } = deps;
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
@@ -229,7 +246,13 @@ export async function serveProxy(req, deps) {
   //     místní odpověď), takže tam dotaz nic nestojí a počítat ho by znamenalo
   //     trestat uživatele za to, že se appka ptá na totéž. Viz `rate-limit.js`.
   const trida = tridaSluzby(UPSTREAMS[plan.service]);
-  const mez = omezovac.zkus({ trida, ip: req.clientIp || '', nowMs: (deps.now || Date.now)() });
+  // ⚠️ Vnitřní dotaz (stavitel se ptá jiné služby, `R53`) se nepočítá:
+  // vnější dotaz, který ho vyvolal, už započítán byl. `interni` nastavuje
+  // jen `vnitrniDotaz` níž — obě slupky (Netlify, dev server) skládají
+  // požadavek po položkách, zvenku se sem dostat nedá.
+  const mez = req.interni === true
+    ? { ok: true }
+    : omezovac.zkus({ trida, ip: req.clientIp || '', nowMs: (deps.now || Date.now)() });
   if (!mez.ok) {
     log('omezeno', { service: plan.service, trida, pravidlo: mez.pravidlo, ip: req.clientIp });
     // ⚠️ Prošlá odpověď je pořád lepší než odmítnutí. Kdo narazil na strop
@@ -280,7 +303,11 @@ export async function serveProxy(req, deps) {
       // ⚠️ `params` chodí až od 17. 9. 2026 (`R25`). Stavitelé ČHMÚ je
       // nepotřebují (stahují všem totéž), ale zpráva o počasí ano — bez
       // souřadnic a jazyka nemá co složit.
-      body = await stavitel({ fetchImpl, base: plan.url, nowMs: ted, params, log });
+      // `radar`: odpověď `/api/storm` pro bod (`R53`, widget). Jde
+      // celou cestou proxy — cache podkladu společná všem, teplota pro sníh
+      // (`R49`), výřez pro místo — takže widget vidí totéž co meteostanice.
+      const radar = (bod) => vnitrniDotaz(req, deps, 'storm', bod);
+      body = await stavitel({ fetchImpl, base: plan.url, nowMs: ted, params, log, radar });
     } else if (pouzity === plan) {
       try {
         body = await fetchUpstream(fetchImpl, plan);

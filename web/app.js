@@ -83,7 +83,7 @@ const $ = (id) => document.getElementById(id);
 const requests = createRequestGroup();
 
 /** ⚠️ Verze se bumpuje až úplně nakonec a na všech místech najednou. */
-const VERZE = '1.5.12';
+const VERZE = '1.5.13';
 
 // Klíč úložiště je sdílený s předstihem při startu (`start.js`).
 
@@ -1446,6 +1446,9 @@ function zapisHlidani() {
       nadpis: (textUpozorneni({ nove: [{ event: '' }], misto: m.name, lang: state.lang }) || { nadpis: '' }).nadpis,
       nadpisBourka: tf('storm.title', { place: m.name }, state.lang),
       nadpisDest: tf('rain.title', { place: m.name }, state.lang),
+      // Sníh (`druh: 'snih'` v odpovědi radaru) má vlastní nadpis — obal
+      // vybere podle odpovědi, sám o počasí nerozhoduje.
+      nadpisSnih: tf('rain.snowTitle', { place: m.name }, state.lang),
     })),
   }));
 }
@@ -2889,6 +2892,9 @@ async function zeptejSond(sondy, hledame, klic) {
   return nearestProbe(sondy, stavy, hledame === 'dest' ? jeSrazka : jeJasno);
 }
 
+/** Kolikáté zadání dovětku o okolí je u kterého prvku poslední. */
+const kolaOkoli = new WeakMap();
+
 /**
  * Společné jádro dovětku o okolí — pro místo i pro trasu.
  *
@@ -2916,6 +2922,11 @@ async function zeptejSond(sondy, hledame, klic) {
  */
 async function vypisOkoli(a) {
   const { prvek, hledame, blizke, klic, dlazdice } = a;
+  // 🚨 Vyhrává POSLEDNÍ zadání, ne to, které doběhne poslední. Radar umí
+  // „teď" opravit chvíli po prvním výpisu (`opravTedPodleRadaru`) — a starší
+  // výpis, který už byl za sondami, by jinak větu nového přepsal.
+  const kolo = (kolaOkoli.get(prvek) || 0) + 1;
+  kolaOkoli.set(prvek, kolo);
   prvek.hidden = true;
   prvek.textContent = '';
   srovnejDlazdiciHlasek(dlazdice);
@@ -2969,7 +2980,7 @@ async function vypisOkoli(a) {
       })(),
     }, state.lang);
 
-    if (!veta) return;
+    if (!veta || kolaOkoli.get(prvek) !== kolo) return;
     prvek.textContent = veta;
     prvek.hidden = false;
     srovnejDlazdiciHlasek(dlazdice);
@@ -3161,15 +3172,27 @@ async function nactiMisto() {
       const vystrahy = doplnek(apiGet('warnings',
         { lat: place.lat, lon: place.lon, lang: state.lang, geo: 1 }, { signal }));
       const pyly = doplnek(apiGet('air', { ...common, ...AIR_PARAMS }, { signal, priority: 'low' }));
-      // Když spadne předpověď, zbylé dva se dál nečtou — ať jejich zrušení
+      // „Teď" podle radaru ČHMÚ (`radar-now.js`). Týž podklad, ze kterého
+      // obal hlídá bouřky a začátek deště — leží v cache společný všem.
+      const radar = doplnek(apiGet('storm',
+        { lat: place.lat, lon: place.lon, lang: state.lang }, { signal, priority: 'low' }));
+      // Když spadne předpověď, zbylé se dál nečtou — ať jejich zrušení
       // neskončí v konzoli jako neošetřená chyba.
       vystrahy.catch(() => {});
       pyly.catch(() => {});
+      radar.catch(() => {});
 
       const fc = await predpoved;
       if (signal.aborted) return;
       if (!render(fc.data)) return;
       vykreslenoPro = { lat: place.lat, lon: place.lon };
+      // ⚠️ Radar NEZDRŽUJE nic dalšího: horní dlaždice už stojí podle modelu
+      // a radar ji jen opraví, až dorazí. Výpadek radaru = platí model,
+      // jako dřív — nic se nehlásí, protože se nic nezměnilo.
+      radar.then((r) => {
+        if (signal.aborted || !r?.data) return;
+        opravTedPodleRadaru(fc.data, r.data);
+      }).catch(() => {});
       if (fc.stale) {
         notice(tf('error.stale', { age: humanAge(fc.ageS) }, state.lang));
       }
@@ -3323,6 +3346,59 @@ function vykresliOkno() {
 }
 
 /**
+ * Ikona a slovo „teď" — to, co se podle radaru může změnit.
+ *
+ * ⚠️ Když kód dosadil radar, appka to ŘEKNE („Sněžení · podle radaru").
+ * Dlaždice Srážky dál ukazuje model (klidně 0 mm) a bez téhle poznámky by
+ * vedle sebe stály dvě věci, které si odporují, a vypadalo by to jako chyba.
+ */
+function vykresliTed(c) {
+  $('now-icon').textContent = c.icon;
+  const pole = $('now-cond');
+  pole.textContent = c.condition;
+  if (!c.podleRadaru) return;
+  // ⚠️ Mezera jako samostatný uzel: jen na ní se smí řádek zlomit, a čtečka
+  // bez ní přečte „Sněženíradar".
+  pole.append(' ', el('span', 'now-zdroj', t('now.byRadar', state.lang)));
+  $('now-updated').textContent = `${c.updated} · ${t('now.radarSource', state.lang)}`;
+}
+
+/** Hláška k místu. ⚠️ Bere čísla, ne naformátované texty — z „12,5 km/h" se rozhodovat nedá. */
+function vypisHlaskuMista(c) {
+  const hlaskaMista = placeQuip({
+    hazard: isHazard(c.code),
+    hazardWhat: c.condition,
+    windKmh: c.windKmh,
+    windDirKey: c.windDirKey,
+    gustKmh: c.gustKmh,
+    tempC: c.tempC,
+    isDay: c.isDay,
+  }, state.lang);
+  const zertMista = $('now-quip');
+  zertMista.hidden = !hlaskaMista;
+  zertMista.textContent = hlaskaMista;
+  srovnejDlazdiciHlasek('now-quips');
+}
+
+/**
+ * Radar ČHMÚ dorazil: vidí-li u místa srážky, které model nehlásí, opraví
+ * se „teď" — ikona, slovo, hláška i věta o okolí („kde nejblíž prší" by
+ * vedle sněžení lhala). Jinak se nesahá na nic.
+ *
+ * 🚨 Miki 26. 11. 2026: všechny appky hlásily sněžení, MeteoTrace „zataženo".
+ */
+function opravTedPodleRadaru(forecast, radar) {
+  const view = buildStationView({
+    forecast, lang: state.lang, units: state.units, nowMs: Date.now(), radar,
+  });
+  if (!view?.current?.podleRadaru) return;
+  const c = view.current;
+  vykresliTed(c);
+  vypisHlaskuMista(c);
+  if (state.place) ukazOkoli(state.place, c, view);
+}
+
+/**
  * Horní dlaždice, mapa a předpověď po hodinách a dnech — všechno z jedné
  * odpovědi. Pyly se kreslí zvlášť, až dorazí (`loadStation`).
  *
@@ -3342,9 +3418,9 @@ function render(forecast) {
   if (state.screen === 'station') $('station').hidden = false;
 
   const c = view.current;
-  $('now-icon').textContent = c.icon;
   $('now-temp').textContent = c.temp;
-  $('now-cond').textContent = c.condition;
+  $('now-updated').textContent = c.updated;
+  vykresliTed(c);
   $('now-feels').textContent = c.feelsLike;
   // 🚨 CELÝM SLOVEM, ne zkratkou. Michal 27. 8. 2026: *„to bys měl
   // překlápět automaticky na celá slova, to lidi neznaj."* Měl pravdu —
@@ -3440,23 +3516,7 @@ function render(forecast) {
     mesic.append(el('span', 'dir', view.moon.label));
     mesic.setAttribute('aria-label', `${view.moon.label}, ${view.moon.lit}`);
   }
-  $('now-updated').textContent = c.updated;
-
-  // Hláška k místu. ⚠️ Bere čísla, ne naformátované texty — z „12,5 km/h"
-  // se rozhodovat nedá.
-  const hlaskaMista = placeQuip({
-    hazard: isHazard(c.code),
-    hazardWhat: c.condition,
-    windKmh: c.windKmh,
-    windDirKey: c.windDirKey,
-    gustKmh: c.gustKmh,
-    tempC: c.tempC,
-    isDay: c.isDay,
-  }, state.lang);
-  const zertMista = $('now-quip');
-  zertMista.hidden = !hlaskaMista;
-  zertMista.textContent = hlaskaMista;
-  srovnejDlazdiciHlasek('now-quips');
+  vypisHlaskuMista(c);
 
   // 🚨 Mapa hned po horní dlaždici, ne až na konci: je hned pod ní a její
   // knihovna se stahuje až teď (viz `nactiKnihovny` v map.js). Čím dřív se

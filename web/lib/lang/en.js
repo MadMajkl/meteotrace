@@ -72,7 +72,7 @@ export default {
     phoneWatches: 'The phone is watching: {places}.',
     phoneWatchesNothing: 'The phone is not watching anything yet, although notifications are on. Close the app and open it again.',
     storm: 'Thunderstorms on radar',
-    rain: 'Rain starting, from radar',
+    rain: 'Rain and snow on radar',
     stormOn: 'Notify',
     stormOff: 'Do not notify',
     statusTitle: 'Background status',
@@ -174,6 +174,7 @@ export default {
   // but the sentence says what to do. The source comes from `storm.source`.
   rain: {
     title: 'Rain — {place}',
+    snowTitle: 'Snow — {place}',
     coming: 'Rain will start here in about {min} min.',
     soon: 'Rain will start here within 10 minutes.',
     advice: 'Bring the laundry and pets inside.',
@@ -384,6 +385,10 @@ export default {
     pressureLocal: 'here {value}',
     elevation: '{value} a.s.l.',
     updated: 'Updated {time}',
+    // After the condition word when the ČHMÚ radar, not the model, supplied it.
+    // Just a tag; the full sentence (and the ČHMÚ credit) goes to the “Updated” line.
+    byRadar: 'radar',
+    radarSource: 'precipitation now from ČHMÚ radar',
   },
 
   forecast: {
@@ -615,6 +620,8 @@ export default {
     title: 'Route “{name}”',
     calm: 'Leaving at {time}: dry all the way, {range}.',
     rain: 'Leaving at {time}: rain at {n} of {total} points on the way, {range}.',
+    snow: 'Leaving at {time}: snow at {n} of {total} points on the way, {range}.',
+    mixed: 'Leaving at {time}: rain or snow at {n} of {total} points on the way, {range}.',
     hazard: 'Leaving at {time}: {what} around {at} ({temp}).',
     wind: 'Leaving at {time}: strong wind on the way, up to {wind}.',
     better: ' Leave at {time} and you’ll miss it.',
@@ -654,6 +661,10 @@ export default {
     keepsSnowing: 'Snow for the next 12 hours',
     // Neither rain nor snow — "no rain" would be a half-truth in winter.
     dry: 'Dry for the next 12 hours',
+    // "Now" from radar (R53): also cites the source (CC BY 4.0).
+    radarSnow: 'Snowing, per ČHMÚ radar',
+    radarRain: 'Raining, per ČHMÚ radar',
+    radarStorm: 'Thunderstorm, per ČHMÚ radar',
   },
 
   warnings: {

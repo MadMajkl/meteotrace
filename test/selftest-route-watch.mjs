@@ -149,6 +149,27 @@ test('déšť: počet míst po cestě a rozsah teplot', () => {
   assert.match(r.text, new RegExp(`^Odjezd v 07:15: déšť na 1 z ${v.length} míst po cestě, 5 °C\\.`));
 });
 
+test('❄ sníh po cestě není „déšť": podle jevu, a bez jevu podle teploty', () => {
+  // Miki 30. 11. 2026: „nerozlišuje to srážky na déšť a sníh".
+  const v = vzorkyCesty(TRASA);
+  const cesta = (h) => textCesty({ forecast: predpoved(v.length, h), vzorky: v, odjezdMs: ODJEZD, nowMs: TED, lang: 'cs', units: METRIC }).text;
+  // Zataženo s 60 % v mrazu = sníh, i když jev srážky nenese.
+  assert.match(cesta((b) => (b === 0 ? { pst: 60, kod: 3, teplota: -2 } : { teplota: -2 })),
+    new RegExp(`^Odjezd v 07:15: sněžení na 1 z ${v.length} míst po cestě`));
+  // Totéž nad nulou je déšť.
+  assert.match(cesta((b) => (b === 0 ? { pst: 60, kod: 3, teplota: 4 } : { teplota: 4 })), /déšť na 1 z/);
+  // Mrholení v mrazu je pořád voda, sníh to není.
+  assert.match(cesta((b) => (b === 0 ? { pst: 60, kod: 51, teplota: 0 } : {})), /déšť na 1 z/);
+  // Mrznoucí déšť je nebezpečný jev a hlásí se svým jménem.
+  assert.match(cesta((b) => (b === 0 ? { pst: 60, kod: 66, teplota: -1 } : {})), /mrznoucí déšť/);
+  // Část prší, část sněží.
+  assert.match(cesta((b) => (b === 0 ? { pst: 60, kod: 61, teplota: 3 } : b === 1 ? { pst: 60, kod: 3, teplota: 0 } : {})),
+    /déšť nebo sníh na 2 z/);
+  // A anglicky.
+  const en = textCesty({ forecast: predpoved(v.length, (b) => (b === 0 ? { pst: 60, kod: 3, teplota: -2 } : {})), vzorky: v, odjezdMs: ODJEZD, nowMs: TED, lang: 'en', units: METRIC }).text;
+  assert.match(en, /snow at 1 of/);
+});
+
 test('silný vítr bez jevu se hlásí jako vítr', () => {
   const v = vzorkyCesty(TRASA);
   const fc = predpoved(v.length, () => ({ vitr: 65, naraz: 90 }));

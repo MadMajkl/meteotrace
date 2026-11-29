@@ -760,6 +760,101 @@
   }
  },
  {
+  "nazev": "Sněží podle radaru",
+  "misto": "Horšovský Týn",
+  "posunoutDoTed": true,
+  "data": {
+   "v": 1,
+   "teplota": "0°",
+   "ikona": "🌨️",
+   "popis": "Sněžení",
+   "pocitove": "Pocitově -3°",
+   "maxMin": "↑1°  ↓-2°",
+   "veta": "Sněží podle radaru ČHMÚ",
+   "vetaDo": 1789902300000,
+   "hodiny": [
+    {
+     "ms": 1789902000000,
+     "cas": "13:00",
+     "ikona": "☁️",
+     "teplota": "1°"
+    },
+    {
+     "ms": 1789905600000,
+     "cas": "14:00",
+     "ikona": "☁️",
+     "teplota": "1°"
+    },
+    {
+     "ms": 1789909200000,
+     "cas": "15:00",
+     "ikona": "☁️",
+     "teplota": "0°"
+    },
+    {
+     "ms": 1789912800000,
+     "cas": "16:00",
+     "ikona": "☁️",
+     "teplota": "-1°"
+    },
+    {
+     "ms": 1789916400000,
+     "cas": "17:00",
+     "ikona": "☁️",
+     "teplota": "-1°"
+    },
+    {
+     "ms": 1789920000000,
+     "cas": "18:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789923600000,
+     "cas": "19:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789927200000,
+     "cas": "20:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789930800000,
+     "cas": "21:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789934400000,
+     "cas": "22:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789938000000,
+     "cas": "23:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    },
+    {
+     "ms": 1789941600000,
+     "cas": "00:00",
+     "ikona": "☁️",
+     "teplota": "-2°"
+    }
+   ],
+   "pozadi": {
+    "od": "#3F5C80",
+    "do": "#6787AA",
+    "zare": "#E8F1FF"
+   },
+   "vydano": 1789899600000
+  }
+ },
+ {
   "nazev": "Preview (EN)",
   "misto": "Prague",
   "posunoutDoTed": true,

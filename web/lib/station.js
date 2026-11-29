@@ -29,6 +29,7 @@ import { weatherKey, weatherIcon, weatherKeyWithClouds, weatherIconWithClouds,
 } from './weather-code.js';
 import { moonPhase } from './moon.js';
 import { dayShift } from './when.js';
+import { kodTed } from './radar-now.js';
 
 /**
  * Naivní čas z Open-Meteo → epoch ms.
@@ -135,13 +136,14 @@ export function pollenLevel(species, value) {
  * @param {object} a.units
  * @param {number} a.nowMs
  * @param {number} [a.hours=24]
+ * @param {object} [a.radar]    odpověď /api/storm pro místo — „teď" podle radaru
  */
 export function buildStationView(a) {
   // 🚨 48 hodin, ne 24. Data na sedm dní se stahují tak jako tak (jedno
   // volání), takže delší pruh nestojí ani dotaz navíc — a pilotovi, který
   // v pátek plánuje sobotní let, je čtyřiadvacet hodin k ničemu.
   // Víc než dva dny už po hodinách nikdo nečte; od toho je sedmidenní výhled.
-  const { forecast, air, lang, units, nowMs, hours = 48 } = a;
+  const { forecast, air, lang, units, nowMs, hours = 48, radar = null } = a;
   if (!forecast || !forecast.hourly) return null;
 
   const tz = forecast.timezone || 'UTC';
@@ -166,7 +168,12 @@ export function buildStationView(a) {
   const denPruhu = pruh.map((ms) => dayShift(ms, pruh[0], tz));
 
   const cur = forecast.current || {};
-  const code = pick(cur.weather_code, H.weather_code?.[iNow]);
+  // 🚨 „Teď" smí opravit radar ČHMÚ — když u místa vidí srážky, které model
+  // nehlásí (Týn 26. 11. 2026: model „zataženo", venku sněžilo). Jen přidat,
+  // nikdy ubrat; proč, viz `radar-now.js`. Všechno níž (ikona, slovo, hláška,
+  // „kde nejblíž prší") se pak řídí opraveným kódem.
+  const ted = kodTed(pick(cur.weather_code, H.weather_code?.[iNow]), radar);
+  const code = ted.code;
 
   // Oblačnost po patrech. Nízká zakrývá, vysoká jen zastírá.
   const patra = {
@@ -243,6 +250,9 @@ export function buildStationView(a) {
       totalW: patra.total ?? null,
       precipMm: pick(cur.precipitation, H.precipitation?.[iNow]) ?? null,
       code,
+      // Kód dosadil radar, ne model. Appka to musí ŘÍCT — jinak „Sněžení"
+      // vedle „Srážky 0 mm" (z modelu) vypadá jako chyba.
+      podleRadaru: ted.podleRadaru,
       isDay: day,
     },
 
