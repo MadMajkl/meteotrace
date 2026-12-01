@@ -15,7 +15,8 @@ import {
   probePoints, routeProbes, nearestProbe, jeSrazka, jeJasno, probeDistanceM, reachKm,
   SIROKE_PRSTENCE_KM,
 } from './lib/probes.js';
-import { buildWarningsView } from './lib/warnings-view.js';
+import { buildWarningsView, vystrahyProKartu } from './lib/warnings-view.js';
+import { prahKarty } from './lib/severity.js';
 import { pollenIcon } from './lib/pollen-icons.js';
 import { kresliTvar } from './icon-draw.js';
 import {
@@ -83,7 +84,7 @@ const $ = (id) => document.getElementById(id);
 const requests = createRequestGroup();
 
 /** ⚠️ Verze se bumpuje až úplně nakonec a na všech místech najednou. */
-const VERZE = '1.5.13';
+const VERZE = '1.5.14';
 
 // Klíč úložiště je sdílený s předstihem při startu (`start.js`).
 
@@ -2001,8 +2002,13 @@ function vypisStavNaPozadi() {
  * o který si nikdo neřekl, se odklikne pryč a podruhé už Android nenabídne.
  */
 function zmenUpozorneni(hodnota) {
+  const karta = prahKarty(state.notify);
   state.notify = hodnota || '';
   save();
+  // „Nízká" zapnutá nebo vypnutá → karta to ukáže hned, ne až po načtení (R54).
+  if (posledniVystrahy !== undefined && prahKarty(state.notify) !== karta) {
+    renderWarnings(posledniVystrahy);
+  }
 
   const most = obal();
   if (state.notify) {
@@ -3220,7 +3226,15 @@ async function nactiMisto() {
  * neplatí" a „výstrahy se nepodařilo načíst" vypadají bez věty úplně stejně —
  * a jedno z toho je klid, druhé je nevědomost.
  */
-function renderWarnings(payload) {
+/** Poslední odpověď výstrah, ať jde karta překreslit po změně prahu v ⚙. */
+let posledniVystrahy;
+
+function renderWarnings(odpoved) {
+  posledniVystrahy = odpoved;
+  // 🚨 Nízká výstraha jen tomu, kdo si o ni řekl (R54, `vystrahyProKartu`).
+  // Všechno níž — karta, obrys v mapě, „skončily", upozornění — pracuje
+  // se zúženou odpovědí, ať si navzájem neodporují.
+  const payload = vystrahyProKartu(odpoved, state.notify);
   const view = buildWarningsView({ payload, lang: state.lang, nowMs: Date.now() });
 
   // 🚨 Karta zmizí, JEN KDYŽ VÍME, ŽE NIC NEHROZÍ. Michal 29. 8. 2026:

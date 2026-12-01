@@ -74,6 +74,11 @@ function jedenInfo(blok) {
     language: znacka(blok, 'language') || '',
     event: znacka(blok, 'event') || '',
     severity: znacka(blok, 'severity') || 'Unknown',
+    // 🚨 Podle těchhle dvou se pozná „žádná výstraha" BEZ ohledu na jazyk
+    // (`isNonWarning` v `upstreams.js`). `responseType` se smí opakovat.
+    certainty: znacka(blok, 'certainty') || '',
+    responseType: [...blok.matchAll(/<responseType>([\s\S]*?)<\/responseType>/g)]
+      .map(([, v]) => rozkoduj(v).trim()),
     onset: znacka(blok, 'onset'),
     expires: znacka(blok, 'expires'),
     description: znacka(blok, 'description') || '',

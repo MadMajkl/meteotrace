@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildWarningsView } from '../web/lib/warnings-view.js';
+import { buildWarningsView, vystrahyProKartu } from '../web/lib/warnings-view.js';
 
 const TEĎ = Date.parse('2026-08-22T12:00:00+02:00');
 const za = (h) => new Date(TEĎ + h * 3600_000).toISOString();
@@ -360,4 +360,55 @@ test('🚨 u každé výstrahy je VŽDYCKY napsané, jak je stará', () => {
   assert.match(m.polozky[0].vydano, /^Vydáno před 20 minutami/, m.polozky[0].vydano);
   const en = buildWarningsView({ payload: { warnings: [vystraha({ event: 'Storm' })], pokryto: true, filtrovano: true, sent: pred3h }, lang: 'en', nowMs: TEĎ });
   assert.match(en.polozky[0].vydano, /^Issued 3 hours ago/, en.polozky[0].vydano);
+});
+
+/* ============================================================
+   🚨 NÍZKÁ VÝSTRAHA V KARTĚ JEN NA VÝSLOVNÉ PŘÁNÍ (R54)
+
+   Miki 1. 12. 2026: *„nízká výstraha… nemá být vidět nikdy… pokud to
+   tedy user explicitně nezapne… mám na webu neupozorňovat, na mobilu
+   střední… a vidím na obou nízké"*.
+   ============================================================ */
+
+const ODPOVED = () => ({
+  sent: za(-1),
+  pokryto: true,
+  filtrovano: true,
+  misto: { nazev: 'Horšovský Týn' },
+  warnings: [
+    vystraha({ event: 'Mráz', severity: 'Minor' }),
+    vystraha({ event: 'Silný mráz', severity: 'Moderate' }),
+    vystraha({ event: 'Neznámo co', severity: 'Unknown' }),
+  ],
+});
+
+test('🚨 bez „Nízká" v ⚙ nízká výstraha v kartě NENÍ — vypnuto, Střední, Vysoká', () => {
+  for (const notify of ['', undefined, 'Moderate', 'Severe', 'Extreme']) {
+    const v = buildWarningsView({ payload: vystrahyProKartu(ODPOVED(), notify), lang: 'cs', nowMs: TEĎ });
+    const nadpisy = v.polozky.map((p) => p.nadpis);
+    assert.ok(!nadpisy.includes('Mráz'), `notify=${notify}: ${nadpisy}`);
+    // Vyšší práh upozornění kartu NEZÚŽÍ — Střední je informace.
+    assert.ok(nadpisy.includes('Silný mráz'), `notify=${notify}`);
+    // A neznámou závažnost nikdy nezamlčet.
+    assert.ok(nadpisy.includes('Neznámo co'), `notify=${notify}`);
+  }
+});
+
+test('s „Nízká" v ⚙ se nízká výstraha ukáže', () => {
+  const v = buildWarningsView({ payload: vystrahyProKartu(ODPOVED(), 'Minor'), lang: 'cs', nowMs: TEĎ });
+  assert.ok(v.polozky.some((p) => p.nadpis === 'Mráz'));
+});
+
+test('jen nízké výstrahy = karta jako za klidu, ne „nepodařilo se načíst"', () => {
+  const o = { ...ODPOVED(), warnings: [vystraha({ severity: 'Minor' })] };
+  const v = buildWarningsView({ payload: vystrahyProKartu(o, ''), lang: 'cs', nowMs: TEĎ });
+  assert.equal(v.stav, 'zadne');
+  assert.deepEqual(v.polozky, []);
+});
+
+test('⚠️ chybějící odpověď zůstane chybějící — zúžení z ní neudělá klid', () => {
+  assert.equal(vystrahyProKartu(null, ''), null);
+  assert.equal(buildWarningsView({ payload: vystrahyProKartu(null, ''), lang: 'cs', nowMs: TEĎ }).stav, 'nedostupne');
+  const vadna = { warnings: 'nesmysl' };
+  assert.equal(vystrahyProKartu(vadna, ''), vadna);
 });

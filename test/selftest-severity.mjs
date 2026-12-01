@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { staciNa, STUPNE, VYCHOZI_PRAH } from '../web/lib/severity.js';
+import { staciNa, STUPNE, VYCHOZI_PRAH, prahKarty } from '../web/lib/severity.js';
 
 test('stupnice jde od nejhoršího k nejmírnějšímu', () => {
   // Na pořadí stojí celé porovnávání — obrácené by tiše převrátilo význam
@@ -79,4 +79,11 @@ test('porovnání je na přesnou shodu, ne na podřetězec', () => {
   // by se rozjela a práh by přestal platit.
   assert.equal(staciNa('Sever', 'Moderate'), true, 'neznámý stupeň → propustit');
   assert.equal(STUPNE.indexOf('Sever'), -1);
+});
+
+test('🚨 práh karty: Minor jen na výslovné „Nízká", jinak Moderate (R54)', () => {
+  assert.equal(prahKarty('Minor'), 'Minor');
+  for (const n of ['', undefined, null, 'Moderate', 'Severe', 'Extreme', 'nesmysl']) {
+    assert.equal(prahKarty(n), 'Moderate', String(n));
+  }
 });

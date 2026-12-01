@@ -8,6 +8,7 @@
  */
 
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 import {
@@ -243,4 +244,52 @@ test('zpráva z budoucnosti se nepovažuje za čerstvou', () => {
 test('stáří se počítá v sekundách', () => {
   const ted = Date.parse('2026-08-31T08:00:00+02:00');
   assert.equal(stariZpravyS('2026-08-31T07:00:00+02:00', ted), 3600);
+});
+
+/* ============================================================
+   🚨 SKUTEČNÝ CAP Z 1. 12. 2026 — „ŽÁDNÝ VÝHLED NEBEZPEČNÝCH JEVŮ"
+
+   ČHMÚ ten den přidal nový druh nevýstrahy. Filtr znal jen „Žádná
+   výstraha…", takže „Žádný výhled…" prošel a appka ho v Horšovském Týně
+   ukázala jako NÍZKOU VÝSTRAHU — celou dlaždici (Miki: *„nemá být vidět
+   nikdy"*). Výřez skutečného `alert_cap_50_011002.xml`: skutečný „Silný
+   mráz", „Žádná výstraha před sněhem" a „Žádný výhled…", oba jazyky.
+   ============================================================ */
+
+const CAP_1_12 = readFileSync(new URL('./data/cap-vyhled-2026-12-01.xml', import.meta.url), 'utf8');
+
+test('🚨 1. 12. 2026: „Žádný výhled nebezpečných jevů" NENÍ výstraha (cs i en)', () => {
+  for (const jazyk of ['cs', 'en']) {
+    const w = trimWarnings(parseCap(CAP_1_12), jazyk);
+    assert.equal(w.length, 1, `${jazyk}: zbýt má jen skutečná výstraha, ne ${w.map((x) => x.event).join(' / ')}`);
+    assert.equal(w[0].severity, 'Moderate');
+  }
+  assert.equal(trimWarnings(parseCap(CAP_1_12), 'cs')[0].event, 'Silný mráz');
+});
+
+test('nevýstraha se pozná podle polí CAP, i když text nikdo nezná', () => {
+  // Kdyby ČHMÚ zítra vymyslel další název, nesmí to projít znovu.
+  const prejmenovany = CAP_1_12
+    .replaceAll('Žádný výhled nebezpečných jevů', 'Výhled na příští dny')
+    .replaceAll('No Outlook of Dangerous Phenomena', 'Outlook for Next Days')
+    .replaceAll('Žádná výstraha před sněhem', 'Sníh')
+    .replaceAll('Minor Snow Warning', 'Snow');
+  const w = trimWarnings(parseCap(prejmenovany), 'cs');
+  assert.deepEqual(w.map((x) => x.event), ['Silný mráz']);
+});
+
+test('čtení CAP nese `responseType` (i opakovaný) a `certainty`', () => {
+  const [mraz] = parseCap(CAP_1_12).warnings;
+  const cs = mraz.alert.info.find((i) => i.language === 'cs');
+  assert.deepEqual(cs.responseType, ['Execute', 'Monitor']);
+  assert.equal(cs.certainty, 'Likely');
+});
+
+test('skutečná výstraha s `responseType` None, ale jistá, se NEZAHODÍ', () => {
+  // Pojistka proti přehnané horlivosti: zahazuje se jen „nic nedělej"
+  // A ZÁROVEŇ „nepravděpodobné". Samo `None` nestačí.
+  const jista = CAP_1_12
+    .replace(/<responseType>Execute<\/responseType>\s*<responseType>Monitor<\/responseType>/g, '<responseType>None</responseType>');
+  const w = trimWarnings(parseCap(jista), 'cs');
+  assert.deepEqual(w.map((x) => x.event), ['Silný mráz']);
 });

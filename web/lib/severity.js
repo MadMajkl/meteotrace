@@ -20,6 +20,24 @@ export const STUPNE = ['Extreme', 'Severe', 'Moderate', 'Minor', 'Unknown'];
 export const VYCHOZI_PRAH = 'Moderate';
 
 /**
+ * Od jaké závažnosti se výstraha ukáže v KARTĚ na meteostanici.
+ *
+ * 🚨 NÍZKÁ (`Minor`) JEN NA VÝSLOVNÉ PŘÁNÍ (R54, Miki 1. 12. 2026):
+ * *„nízká výstraha… nemá být vidět nikdy… pokud to tedy user explicitně
+ * nezapne"*. Zapnout se to dá jediným místem, kde si člověk o nízké řekne:
+ * upozornění v ⚙ nastavená na „Nízká". Vypnutá upozornění, „Střední" i
+ * vyšší = karta od `Moderate`.
+ *
+ * ⚠️ Vyšší práh upozornění kartu NEZÚŽÍ. Kdo nechce zvonit u „Střední",
+ * neříká, že ji nechce vidět — žlutý „Silný mráz" je informace.
+ *
+ * @param {string} [notify]  `state.notify`: '' (vypnuto) nebo stupeň
+ */
+export function prahKarty(notify) {
+  return notify === 'Minor' ? 'Minor' : VYCHOZI_PRAH;
+}
+
+/**
  * Je závažnost aspoň taková, aby se kvůli ní smělo zazvonit?
  *
  * 🚨 VÝCHOZÍ PRÁH JE `Moderate`, NE `Minor` — a je to rozhodnutí, ne lenost.

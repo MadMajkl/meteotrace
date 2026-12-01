@@ -22,6 +22,28 @@
 import { t, tf, tp } from './i18n.js';
 import { zpravaJeCerstva, stariZpravyS } from './cap.js';
 import { momentParts } from './when.js';
+import { staciNa, prahKarty } from './severity.js';
+
+/**
+ * Odpověď `/api/warnings` zúžená na to, co smí do karty (R54).
+ *
+ * 🚨 Zužuje se CELÁ ODPOVĚĎ, ne až seznam v kartě. Z téže odpovědi se
+ * pozná i „výstrahy skončily" (paměť `oznameno`): kdyby si appka pamatovala
+ * skrytou nízkou výstrahu, nikdy by to neřekla, a kdyby ji neviděla, ale
+ * pamatovala, řekla by „skončily" o něčem, co člověk nikdy neviděl.
+ * Upozornění tím nic neztratí — jejich práh je vždycky aspoň práh karty.
+ *
+ * ⚠️ Chybějící nebo vadná odpověď se vrací BEZE ZMĚNY: „nepodařilo se
+ * načíst" se nesmí proměnit v „nic nehrozí".
+ *
+ * @param {object|null} payload
+ * @param {string} [notify]  `state.notify`
+ */
+export function vystrahyProKartu(payload, notify) {
+  if (!payload || !Array.isArray(payload.warnings)) return payload;
+  const prah = prahKarty(notify);
+  return { ...payload, warnings: payload.warnings.filter((w) => staciNa(w?.severity, prah)) };
+}
 
 /** Pořadí závažnosti od nejhorší. Neznámou bereme vážně, ne jako nejmenší. */
 const ZAVAZNOST = ['Extreme', 'Severe', 'Moderate', 'Minor'];

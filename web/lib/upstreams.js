@@ -708,7 +708,12 @@ export function trimWarnings(feed, lang = 'cs') {
     // Preferuj žádaný jazyk; když ho feed nemá, vezmi první dostupný.
     const info = infos.find((i) => (i.language || '').startsWith(lang)) || infos[0];
     if (!info) continue;
-    if (isNonWarning(info.event)) continue;
+    // 🚨 Ptá se KAŽDÉ jazykové verze, ne jen té vybrané: ČHMÚ píše česky
+    // „Žádná výstraha před sněhem", ale anglicky „Minor Snow Warning" —
+    // a obráceně u nového „Žádný výhled nebezpečných jevů" (1. 12. 2026).
+    // ⚠️ Prázdný název vadí jen u vybrané verze; prázdná CIZÍ verze skutečnou
+    // výstrahu shodit nesmí.
+    if (!info.event || infos.some(isNonWarning)) continue;
 
     out.push({
       id: warningId(infos),
@@ -766,12 +771,33 @@ function warningId(infos) {
 }
 
 /**
- * Pozná záznam typu „žádná výstraha neplatí".
- * Feed je posílá jako běžné položky, takže se poznají jen podle textu události.
+ * Pozná záznam typu „žádná výstraha neplatí" — jednu jazykovou verzi.
+ *
+ * Feed je posílá jako běžné položky se závažností `Minor`, takže bez
+ * odfiltrování by appka ukazovala „nízkou výstrahu" na to, že nic nehrozí.
+ *
+ * 🚨 ROZHODUJÍ POLE CAP, NE TEXT (♻️ 1. 12. 2026). Do té doby se to
+ * poznávalo jen podle začátku názvu („Žádná výstraha…", „No …") — a ČHMÚ
+ * ten den přidal „Žádný výhled nebezpečných jevů". Český text vzor minul,
+ * appka ho ukázala jako nízkou výstrahu pro celý Plzeňský kraj (Miki:
+ * *„nemá být vidět nikdy"*). Nevýstraha má `responseType` jen `None`
+ * („nic nedělej") a `certainty` `Unlikely`; skutečná výstraha má
+ * `Execute` / `Monitor` a `Likely`. To je jazykově nezávislé a v CAP
+ * normě to tak znamená, ne jen u dnešního vydavatele.
+ *
+ * Text zůstává jako druhá pojistka pro zdroj, který ta pole neposílá
+ * (MeteoAlarm), a pozná teď i „žádný …" a „no outlook".
  */
-function isNonWarning(event) {
-  if (!event) return true;
-  const t = String(event).toLowerCase();
-  return t.startsWith('žádná výstraha') || t.startsWith('zadna vystraha') ||
-         t.startsWith('no warning') || t.startsWith('no ');
+function isNonWarning(info) {
+  if (!info) return false;
+
+  const odpoved = [].concat(info.responseType ?? []).map((r) => String(r).trim().toLowerCase());
+  const jistota = String(info.certainty || '').trim().toLowerCase();
+  if (odpoved.length && odpoved.every((r) => r === 'none') && jistota === 'unlikely') return true;
+
+  const t = String(info.event || '').trim().toLowerCase();
+  if (!t) return false;
+  return t.startsWith('žádná ') || t.startsWith('žádný ') || t.startsWith('žádné ') ||
+         t.startsWith('zadna ') || t.startsWith('zadny ') || t.startsWith('zadne ') ||
+         t.startsWith('no ');
 }
