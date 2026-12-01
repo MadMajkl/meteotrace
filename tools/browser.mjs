@@ -32,7 +32,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -76,11 +76,14 @@ function freePort() {
  * @param {object} [opts]
  */
 export async function withPage(url, work, opts = {}) {
+  smetOsirele();                                   // ⚠️ viz úklid níž
   const port = await freePort();
   const timeoutMs = opts.timeoutMs || 60000;
   // Vlastní dočasný profil — bez něj se headless připojí k běžícímu Chromu
-  // uživatele a ladicí port vůbec neotevře.
-  const profile = mkdtempSync(join(tmpdir(), 'mt-chrome-'));
+  // uživatele a ladicí port vůbec neotevře. V JMÉNU nese PID Node, který ho
+  // založil: podle toho další běh pozná, že majitel už nežije.
+  const profile = mkdtempSync(join(tmpdir(), `${PREDPONA_PROFILU}${process.pid}-`));
+  bezici.set(profile, null);
 
   const args = [
     '--headless=new', '--no-sandbox', '--hide-scrollbars',
@@ -95,6 +98,7 @@ export async function withPage(url, work, opts = {}) {
   args.push('about:blank');                       // ⚠️ viz chyták 1
 
   const chrome = spawn(findChrome(), args, { stdio: 'ignore' });
+  bezici.set(profile, chrome);
   let ws = null;
 
   try {
@@ -111,8 +115,113 @@ export async function withPage(url, work, opts = {}) {
   } finally {
     try { ws?.close(); } catch { /* už zavřené */ }
     zabijStrom(chrome, profile);
-    try { rmSync(profile, { recursive: true, force: true }); } catch { /* uklidí se příště */ }
+    await smazSlozku(profile);
+    bezici.delete(profile);
   }
+}
+
+/* ============================================================
+   ÚKLID DOČASNÝCH SLOŽEK
+   ============================================================ */
+
+/**
+ * 🚨 PROFIL SE MUSÍ SMAZAT CELÝ — A KDYŽ TO NEJDE, MUSÍ TO BÝT SLYŠET.
+ *
+ * 1. 12. 2026 leželo v `%TEMP%` **177 profilů `mt-chrome-*` (73 257 složek)**
+ *    od 30. 8. Miki na to upozorňoval už mockrát. Dvě cesty:
+ *
+ *  a) `rmSync` hned po `taskkill` narazí na Chrome, který soubory ještě drží
+ *     (proces po zabití uvolňuje handly se zpožděním). Smaže, co jde,
+ *     nechá strom prázdných složek a výjimku spolklo `catch {}`.
+ *     → opakované pokusy (`maxRetries`), pak KONTROLA, že složka zmizela,
+ *       a když ne, varování s cestou.
+ *  b) Node skončí uprostřed běhu (timeout nástroje, Ctrl+C) — `finally`
+ *     se vůbec nespustí. Zbyde profil i s 400 soubory a **11 procesů
+ *     Chromu běží dál** (změřeno 1. 12. 2026: `timeout 15 node …`).
+ *     → při Ctrl+C a normálním konci uklidí `uklidPriKonci`; na tvrdé
+ *       zabití nic nezabere, proto každé spuštění nejdřív smete osiřelé
+ *       profily (`smetOsirele`): majitel podle PID v jméně už neběží, nebo
+ *       profil bez PID starší než hodina. Jejich Chrome se zabije podle
+ *       PROFILU, nikdy podle jména procesu (Miki má v Chromu své věci).
+ */
+const PREDPONA_PROFILU = 'mt-chrome-';
+const STARY_MS = 60 * 60 * 1000;
+/** Předpony dočasných složek našich nástrojů (`icons-build`, `og-build`, `playstore-build`). */
+const PREDPONY = [PREDPONA_PROFILU, 'mt-icons-', 'mt-og-', 'mt-play-'];
+/** Profily právě běžících relací tohoto procesu → jejich Chrome. */
+const bezici = new Map();
+
+/**
+ * Smaže složku a ověří, že je pryč. Vrací `true`, když zmizela.
+ * Nepovede-li se ani po několika kolech, VYPÍŠE to — tiché selhání je
+ * přesně to, co nechalo v Tempu 73 000 složek.
+ */
+export async function smazSlozku(cesta) {
+  for (let kolo = 0; kolo < 5; kolo++) {
+    try {
+      rmSync(cesta, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch { /* ověří se níž */ }
+    if (!existsSync(cesta)) return true;
+    await wait(1000);
+  }
+  console.warn(`⚠️ Dočasnou složku se nepodařilo smazat: ${cesta} — smete ji příští spuštění.`);
+  return false;
+}
+
+function zije(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+/** Je složka osiřelá? Majitel podle PID nežije; bez PID rozhoduje stáří. */
+function osirela(jmeno, cesta) {
+  if (bezici.has(cesta)) return false;
+  const pid = jmeno.startsWith(PREDPONA_PROFILU)
+    ? Number(/^mt-chrome-(\d+)-/.exec(jmeno)?.[1])
+    : NaN;
+  if (pid) return pid !== process.pid && !zije(pid);
+  try { return Date.now() - statSync(cesta).mtimeMs > STARY_MS; } catch { return false; }
+}
+
+/** Smete po předchozích bězích: zabije jejich Chrome (podle profilu) a smaže složky. */
+function smetOsirele() {
+  let jmena = [];
+  try { jmena = readdirSync(tmpdir()); } catch { return; }
+  const pryc = jmena
+    .filter((n) => PREDPONY.some((p) => n.startsWith(p)))
+    .map((n) => ({ n, cesta: join(tmpdir(), n) }))
+    .filter(({ n, cesta }) => osirela(n, cesta));
+  if (!pryc.length) return;
+
+  const profily = pryc.filter(({ n }) => n.startsWith(PREDPONA_PROFILU)).map(({ cesta }) => cesta);
+  if (profily.length && process.platform === 'win32') {
+    // Jedním voláním PowerShellu za všechny — každé stojí skoro vteřinu.
+    const vzory = profily.map((p) => `'*${p.replace(/'/g, "''")}*'`).join(',');
+    spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command',
+      `$v = @(${vzory}); Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | `
+      + 'Where-Object { $c = $_.CommandLine; $v | Where-Object { $c -like $_ } } | '
+      + 'ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }',
+    ], { stdio: 'ignore' });
+  }
+  let zbylo = 0;
+  for (const { cesta } of pryc) {
+    try { rmSync(cesta, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* níž */ }
+    if (existsSync(cesta)) zbylo++;
+  }
+  console.warn(`🧹 Smeteno ${pryc.length - zbylo} dočasných složek po předchozích bězích`
+    + (zbylo ? `, ${zbylo} nešlo smazat.` : '.'));
+}
+
+/** Ctrl+C nebo konec procesu uprostřed běhu: zabít náš Chrome a smazat profil. */
+function uklidPriKonci() {
+  for (const [profile, chrome] of bezici) {
+    zabijStrom(chrome, profile);
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* smete příští běh */ }
+  }
+  bezici.clear();
+}
+process.on('exit', uklidPriKonci);
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGBREAK']) {
+  process.on(signal, () => { uklidPriKonci(); process.exit(130); });
 }
 
 /**
@@ -131,13 +240,13 @@ export async function withPage(url, work, opts = {}) {
  */
 function zabijStrom(child, profile) {
   try {
-    if (process.platform !== 'win32' || !child.pid) {
-      child.kill();
+    if (process.platform !== 'win32') {
+      child?.kill();
       return;
     }
     // ⚠️ SYNCHRONNĚ. Když se kill jen odpálí a nepočká, skončí Node dřív
     // a část stromu přežije.
-    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    if (child?.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
 
     // 🚨 A ještě jednou podle PROFILU. Chrome si drží procesy, které v našem
     // stromu nejsou (síťová a GPU služba), takže po každém běhu zůstávaly

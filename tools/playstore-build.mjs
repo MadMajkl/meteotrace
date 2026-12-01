@@ -24,12 +24,12 @@
 
 'use strict';
 
-import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 
-import { withPage } from './browser.mjs';
+import { withPage, smazSlozku } from './browser.mjs';
 
 /* ── jazyk ───────────────────────────────────────────────────────────── */
 
@@ -298,7 +298,7 @@ async function grafika() {
       console.log(`  feature-1024x500.png  (${G_SIRKA} × ${G_VYSKA}, ${Math.round(bajty.length / 1024)} kB)`);
     }, { width: G_SIRKA, height: G_VYSKA, webgl: false, timeoutMs: 60000 });
   } finally {
-    try { rmSync(docasny, { recursive: true, force: true }); } catch { /* uklidí se příště */ }
+    await smazSlozku(docasny);
   }
 }
 

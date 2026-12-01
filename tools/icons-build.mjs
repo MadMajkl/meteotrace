@@ -27,13 +27,13 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { withPage } from './browser.mjs';
+import { withPage, smazSlozku } from './browser.mjs';
 
 const KOREN = resolve(import.meta.dirname, '..');
 const PREDLOHA = join(KOREN, 'web', 'icons', 'icon.svg');
@@ -89,36 +89,39 @@ async function main() {
   mkdirSync(CIL, { recursive: true });
   const docasny = mkdtempSync(join(tmpdir(), 'mt-icons-'));
 
-  for (const ikona of IKONY) {
-    const html = join(docasny, `${ikona.soubor}.html`);
-    writeFileSync(html, stranka(svg, ikona.px, ikona.vyrez), 'utf8');
+  try {
+    for (const ikona of IKONY) {
+      const html = join(docasny, `${ikona.soubor}.html`);
+      writeFileSync(html, stranka(svg, ikona.px, ikona.vyrez), 'utf8');
 
-    const data = await withPage(pathToFileURL(html).href, async (s) => {
-      await s.send('Page.enable');
-      // 🚨 Velikost okna NENÍ velikost plátna. `--window-size` je vnější
-      // rozměr okna, takže skutečné plátno vyšlo nižší — a dole zbýval pruh
-      // holého pozadí stránky. U ploché modré to nebylo poznat; jakmile
-      // 23. 9. 2026 přibyl přechod oblohy, byl z toho viditelný šev.
-      await s.send('Emulation.setDeviceMetricsOverride', {
-        width: ikona.px, height: ikona.px, deviceScaleFactor: 1, mobile: false,
-      });
-      // ⚠️ `captureBeyondViewport: false` — jinak Chrome přifoukne obrázek
-      // podle výšky dokumentu a ikona vyjde obdélníková.
-      const { data: base64 } = await s.send('Page.captureScreenshot', {
-        format: 'png',
-        clip: { x: 0, y: 0, width: ikona.px, height: ikona.px, scale: 1 },
-        captureBeyondViewport: false,
-      });
-      return base64;
-    }, { width: ikona.px, height: ikona.px, webgl: false, timeoutMs: 30000 });
+      const data = await withPage(pathToFileURL(html).href, async (s) => {
+        await s.send('Page.enable');
+        // 🚨 Velikost okna NENÍ velikost plátna. `--window-size` je vnější
+        // rozměr okna, takže skutečné plátno vyšlo nižší — a dole zbýval pruh
+        // holého pozadí stránky. U ploché modré to nebylo poznat; jakmile
+        // 23. 9. 2026 přibyl přechod oblohy, byl z toho viditelný šev.
+        await s.send('Emulation.setDeviceMetricsOverride', {
+          width: ikona.px, height: ikona.px, deviceScaleFactor: 1, mobile: false,
+        });
+        // ⚠️ `captureBeyondViewport: false` — jinak Chrome přifoukne obrázek
+        // podle výšky dokumentu a ikona vyjde obdélníková.
+        const { data: base64 } = await s.send('Page.captureScreenshot', {
+          format: 'png',
+          clip: { x: 0, y: 0, width: ikona.px, height: ikona.px, scale: 1 },
+          captureBeyondViewport: false,
+        });
+        return base64;
+      }, { width: ikona.px, height: ikona.px, webgl: false, timeoutMs: 30000 });
 
-    if (!data) throw new Error(`Prohlížeč nevrátil ${ikona.soubor}`);
-    const bajty = Buffer.from(data, 'base64');
-    writeFileSync(join(CIL, ikona.soubor), bajty);
-    console.log(`  ✓ ${ikona.soubor.padEnd(24)} ${ikona.px}×${ikona.px} px, ${(bajty.length / 1024).toFixed(1)} kB`);
+      if (!data) throw new Error(`Prohlížeč nevrátil ${ikona.soubor}`);
+      const bajty = Buffer.from(data, 'base64');
+      writeFileSync(join(CIL, ikona.soubor), bajty);
+      console.log(`  ✓ ${ikona.soubor.padEnd(24)} ${ikona.px}×${ikona.px} px, ${(bajty.length / 1024).toFixed(1)} kB`);
+    }
+  } finally {
+    // Uklidit i tehdy, když se ikona nepovede — jinak složka zůstane v Tempu.
+    await smazSlozku(docasny);
   }
-
-  rmSync(docasny, { recursive: true, force: true });
   console.log('\nHotovo — ikony jsou ve web/icons/.');
 }
 

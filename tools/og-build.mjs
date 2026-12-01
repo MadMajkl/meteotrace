@@ -17,12 +17,12 @@
 
 'use strict';
 
-import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 
-import { withPage } from './browser.mjs';
+import { withPage, smazSlozku } from './browser.mjs';
 
 const zde = dirname(fileURLToPath(import.meta.url));
 const KOREN = join(zde, '..');
@@ -101,7 +101,7 @@ async function main() {
     writeFileSync(join(CIL, 'og.png'), bajty);
     console.log(`Hotovo → web/icons/og.png (${SIRKA} × ${VYSKA}, ${Math.round(bajty.length / 1024)} kB)`);
   } finally {
-    try { rmSync(docasny, { recursive: true, force: true }); } catch { /* uklidí se příště */ }
+    await smazSlozku(docasny);
   }
 }
 
