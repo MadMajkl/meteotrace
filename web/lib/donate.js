@@ -179,7 +179,7 @@ export function vsSafe(vs) {
  * appku — chodí na týž účet a nenese žádné pole navíc.
  */
 export function paymentNote() {
-  return `${DONATE.recipient} — dar`;
+  return `${DONATE.recipient} - dar`;
 }
 
 /* ============================================================

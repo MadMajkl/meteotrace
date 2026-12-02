@@ -331,6 +331,6 @@ export function dnyText(dny, lang = 'en') {
   if (d.length === 7) return t('routeWatch.everyDay', lang);
   const jmeno = (n) => t(`routeWatch.day${n}`, lang);
   const souvisle = d.length >= 3 && d.every((n, i) => i === 0 || n === d[i - 1] + 1);
-  if (souvisle) return `${jmeno(d[0])}–${jmeno(d[d.length - 1])}`;
+  if (souvisle) return `${jmeno(d[0])}-${jmeno(d[d.length - 1])}`;
   return d.map(jmeno).join(', ');
 }

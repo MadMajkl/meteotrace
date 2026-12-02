@@ -19,7 +19,7 @@
     <string name="kanal_dest_popis">When rain or snow is about to start at a watched place, from ČHMÚ radar.</string>
 
     <string name="widget_popis">Weather for your last known location: temperature, the next six hours and when rain starts.</string>
-    <string name="widget_prazdny">Open MeteoTrace and find your location — the widget will then show the weather there.</string>
+    <string name="widget_prazdny">Open MeteoTrace and find your location - the widget will then show the weather there.</string>
     <string name="widget_nahled_misto">Prague</string>
     <string name="widget_nahled_popis">Partly cloudy</string>
     <string name="widget_nahled_veta">Rain from 16:00</string>

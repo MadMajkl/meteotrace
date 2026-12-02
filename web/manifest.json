@@ -1,7 +1,7 @@
 {
   "name": "MeteoTrace",
   "short_name": "MeteoTrace",
-  "description": "Weather along your route — at every point, at the time you actually get there.",
+  "description": "Weather along your route - at every point, at the time you actually get there.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

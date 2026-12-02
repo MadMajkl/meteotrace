@@ -147,7 +147,7 @@ export function formatTemp(celsius, units, locale, digits = 0) {
   const v = convert.temp(celsius, units.temp);
   // Prázdná hodnota se NIKDY nemá tvářit jako nula — ta je v zimě věrohodná
   // a nikdo by si nevšiml, že data chybí.
-  if (v == null) return '—';
+  if (v == null) return '-';
 
   // „−0 °C" je matematicky správně, ale vypadá jako chyba v appce.
   // ⚠️ Zaokrouhlit se musí na TOLIK MÍST, KOLIK SE VYPÍŠE. Dřív se tu
@@ -170,7 +170,7 @@ export function formatTemp(celsius, units, locale, digits = 0) {
  */
 export function formatTempShort(celsius, units, locale) {
   const v = convert.temp(celsius, units.temp);
-  if (v == null) return '—';
+  if (v == null) return '-';
   let rounded = Math.round(v);
   if (rounded === 0) rounded = 0;          // −0 === 0, tímhle se znaménko zahodí
   return `${num(rounded, locale, 0)}°`;
@@ -178,20 +178,20 @@ export function formatTempShort(celsius, units, locale) {
 
 export function formatWind(kmh, units, locale, digits = 0) {
   const v = convert.wind(kmh, units.wind);
-  if (v == null) return '—';
+  if (v == null) return '-';
   return `${num(v, locale, digits)} ${SYMBOL[units.wind]}`;
 }
 
 /** Rychlost větru jen číslem, v jednotce uživatele. Jednotku nese sousední údaj. */
 export function formatWindValue(kmh, units, locale, digits = 0) {
   const v = convert.wind(kmh, units.wind);
-  if (v == null) return '—';
+  if (v == null) return '-';
   return num(v, locale, digits);
 }
 
 export function formatPrecip(mm, units, locale) {
   const v = convert.precip(mm, units.precip);
-  if (v == null) return '—';
+  if (v == null) return '-';
   // Palce potřebují dvě desetinná místa, jinak by slabý déšť vyšel jako 0.
   const digits = units.precip === 'in' ? 2 : 1;
   return `${num(v, locale, digits)} ${SYMBOL[units.precip]}`;
@@ -199,7 +199,7 @@ export function formatPrecip(mm, units, locale) {
 
 export function formatDistance(meters, units, locale) {
   const v = convert.distance(meters, units.distance);
-  if (v == null) return '—';
+  if (v == null) return '-';
   // Pod deset jednotek dává desetinné místo smysl, výš už je to šum.
   const digits = v < 10 ? 1 : 0;
   return `${num(v, locale, digits)} ${SYMBOL[units.distance]}`;
@@ -207,7 +207,7 @@ export function formatDistance(meters, units, locale) {
 
 /** Trvání v minutách/hodinách, bez knihovny. */
 export function formatDuration(seconds, locale, labels) {
-  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  if (seconds == null || !Number.isFinite(seconds)) return '-';
   const total = Math.round(seconds / 60);
   const h = Math.floor(total / 60);
   const m = total % 60;
@@ -238,7 +238,7 @@ export function windDirKey(degrees) {
 export function formatElevation(meters, units, locale) {
   const stopy = units.distance === 'mi';
   const v = convert.elevation(meters, stopy ? 'mi' : 'm');
-  if (v == null) return '—';
+  if (v == null) return '-';
   return `${num(v, locale, 0)} ${stopy ? SYMBOL.ft : SYMBOL.m}`;
 }
 
@@ -252,6 +252,6 @@ export function formatElevation(meters, units, locale) {
 export function formatPressure(hpa, units, locale) {
   const palce = units.temp === 'f';
   const v = convert.pressure(hpa, palce ? 'inhg' : 'hpa');
-  if (v == null) return '—';
+  if (v == null) return '-';
   return `${num(v, locale, palce ? 2 : 0)} ${palce ? SYMBOL.inhg : SYMBOL.hpa}`;
 }

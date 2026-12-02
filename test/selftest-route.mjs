@@ -292,7 +292,7 @@ test('odjezdy: prázdný vstup nespadne', () => {
   assert.equal(r.best, null);
 });
 
-test('🚨 odjezdy: posun nemění geometrii, jen indexy — funkce je zadarmo', () => {
+test('🚨 odjezdy: posun nemění geometrii, jen indexy - funkce je zadarmo', () => {
   // Celý vtip odlišovače: jiný čas odjezdu = jiný index v UŽ STAŽENÝCH datech.
   const opts = departureOptions({
     ...ROUTE, hourMs: HOUR_MS, stepM: 120000,
@@ -375,7 +375,7 @@ test('čára projde v pořadí [šířka, délka] a body dostanou stav', () => {
   assert.equal(out.points[0].lon, 14.42);
 });
 
-test('🚨 nebezpečí přebíjí déšť — a „nevíme" se netváří jako „v pořádku"', () => {
+test('🚨 nebezpečí přebíjí déšť - a „nevíme" se netváří jako „v pořádku"', () => {
   // Bod s bouřkou má i vysokou pravděpodobnost srážek; kdyby vyhrál déšť,
   // byl by na mapě modrý a člověk by bouřku podle barvy přehlédl.
   const out = routeMapData(VIEW, CARA);
@@ -434,15 +434,15 @@ test('🚨 rada řekne, čemu se vyhýbáš, a mluví po lidsku', () => {
   const dest = { rainCount: 2, hazardCount: 0, worst: null };
   assert.equal(
     departureAdvice(dest, 60, 'cs'),
-    'Pokud se chceš vyhnout dešti, vyraž o hodinu později — počasí vychází líp.',
+    'Pokud se chceš vyhnout dešti, vyraž o hodinu později - počasí vychází líp.',
   );
   assert.equal(
     departureAdvice(dest, 120, 'cs'),
-    'Pokud se chceš vyhnout dešti, vyraž o 2 hodiny později — počasí vychází líp.',
+    'Pokud se chceš vyhnout dešti, vyraž o 2 hodiny později - počasí vychází líp.',
   );
 });
 
-test('🚨 nebezpečí se pojmenuje — a NENÍ to [object Object]', () => {
+test('🚨 nebezpečí se pojmenuje - a NENÍ to [object Object]', () => {
   // `summary.worst` je objekt. Dosazený rovnou do věty se vypsal jako
   // „[object Object]", jakmile na trase byla bouřka.
   const s = { rainCount: 3, hazardCount: 1, worst: { key: 'thunderstorm', condition: 'Bouřka' } };
@@ -464,7 +464,7 @@ test('♻️ záporný posun je od 17. 9. 2026 rada „DŘÍV", ne mlčení', ()
   // číslo je platná rada — a musí říct „dřív", ne „později".
   assert.equal(
     departureAdvice({ rainCount: 1 }, -60, 'cs'),
-    'Pokud se chceš vyhnout dešti, vyraž o hodinu dřív — počasí vychází líp.',
+    'Pokud se chceš vyhnout dešti, vyraž o hodinu dřív - počasí vychází líp.',
   );
   const bourka = { rainCount: 2, hazardCount: 1, worst: { key: 'thunderstorm', condition: 'Bouřka' } };
   const veta = departureAdvice(bourka, -60, 'cs');
@@ -473,14 +473,14 @@ test('♻️ záporný posun je od 17. 9. 2026 rada „DŘÍV", ne mlčení', ()
   assert.ok(veta.includes('(bouřka)'), veta);
   assert.equal(
     departureAdvice({ rainCount: 1 }, -60, 'en'),
-    'To stay out of the rain, leave an hour earlier — the weather works out better.',
+    'To stay out of the rain, leave an hour earlier - the weather works out better.',
   );
 });
 
 test('rada existuje i anglicky', () => {
   assert.equal(
     departureAdvice({ rainCount: 1, worst: null }, 60, 'en'),
-    'To stay out of the rain, leave an hour later — the weather works out better.',
+    'To stay out of the rain, leave an hour later - the weather works out better.',
   );
 });
 
@@ -505,7 +505,7 @@ const USEK_B = {
   totalDurationS: 5400,
 };
 
-test('🚨 spoj úseků se nezdvojuje — společný bod je tam jednou', () => {
+test('🚨 spoj úseků se nezdvojuje - společný bod je tam jednou', () => {
   // Dvakrát týž bod by znamenal plán o bod navíc a dotaz na počasí pro
   // totéž místo dvakrát.
   const c = spojUseky([USEK_A, USEK_B]);
@@ -571,7 +571,7 @@ test('🚨 čas se počítá z TRVÁNÍ, ne z podílu kilometrů', () => {
     { from: { name: 'B' }, to: { name: 'C' }, distanceM: 90000, durationS: 3000 },  // dálnice
   ];
   const out = legRows(nerovne, T0);
-  assert.equal(out.rows[0].arrivalMs, T0 + 1800 * 1000, 'krátký úsek trvá dlouho — a musí to být vidět');
+  assert.equal(out.rows[0].arrivalMs, T0 + 1800 * 1000, 'krátký úsek trvá dlouho - a musí to být vidět');
 });
 
 test('u cesty z A do B se rozpis neukazuje', () => {
@@ -608,7 +608,7 @@ function bodCile(navic = {}) {
 test('věta mluví o CÍLI, ne o průměru trasy', () => {
   // Průměr by u cesty z mlhy do slunce vyšel jako „oblačno" a nesedělo by ani jedno.
   const v = arrivalSentence(bodCile(), '15:12', 'cs');
-  assert.match(v, /^Příjezd 15:12 — polojasno, 22 °C, vítr 12 km\/h JZ\.$/);
+  assert.match(v, /^Příjezd 15:12 - polojasno, 22 °C, vítr 12 km\/h JZ\.$/);
 });
 
 test('🚨 pocitovka se píše, jen když se liší od teploměru', () => {
@@ -624,9 +624,9 @@ test('🚨 náraz větru se hlásí, až když je citelně nad průměrem', () =
   assert.match(s, /v nárazech 55 km\/h/);
 });
 
-test('co se neví, se vynechá — věta se nerozpadne na čárky', () => {
+test('co se neví, se vynechá - věta se nerozpadne na čárky', () => {
   const v = arrivalSentence({ points: [{ known: true, condition: 'Jasno' }] }, '15:12', 'cs');
-  assert.equal(v, 'Příjezd 15:12 — jasno.');
+  assert.equal(v, 'Příjezd 15:12 - jasno.');
   assert.ok(!v.includes(', ,'));
 });
 

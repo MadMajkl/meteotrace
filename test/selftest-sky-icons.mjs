@@ -67,7 +67,7 @@ test('nov nesvítí, úplněk svítí celý', () => {
   assert.match(moonShape(1, true).svetlo, /a8 8 0 1 1/, 'úplněk je celý kotouč');
 });
 
-test('nesmyslná fáze nespadne — jen se ořízne', () => {
+test('nesmyslná fáze nespadne - jen se ořízne', () => {
   assert.equal(moonShape(-3, true).svetlo, null);
   assert.ok(moonShape(9, true).svetlo);
   assert.ok(moonShape(undefined, true).kotouc);
@@ -145,7 +145,7 @@ const mezery = (s) => s.replace(/[\s\u00a0\u202f]/g, ' ');
    JEDNOTKY
    ============================================================ */
 
-test('🚨 výška se neřídí jednotkou vzdálenosti — stopy, ne míle', () => {
+test('🚨 výška se neřídí jednotkou vzdálenosti - stopy, ne míle', () => {
   assert.equal(formatElevation(383, METRIC, 'cs'), '383 m');
   assert.equal(mezery(formatElevation(383, IMPERIAL, 'en')), '1,257 ft');
 });
@@ -158,12 +158,12 @@ test('tlak: hPa celé, inHg na dvě desetiny', () => {
 });
 
 test('chybějící hodnota dá pomlčku, ne nulu', () => {
-  assert.equal(formatElevation(null, METRIC, 'cs'), '—');
-  assert.equal(formatPressure(undefined, METRIC, 'cs'), '—');
-  assert.equal(formatElevation(Number.NaN, METRIC, 'cs'), '—');
+  assert.equal(formatElevation(null, METRIC, 'cs'), '-');
+  assert.equal(formatPressure(undefined, METRIC, 'cs'), '-');
+  assert.equal(formatElevation(Number.NaN, METRIC, 'cs'), '-');
 });
 
-test('nula je platná výška — hladina moře není chybějící údaj', () => {
+test('nula je platná výška - hladina moře není chybějící údaj', () => {
   assert.equal(formatElevation(0, METRIC, 'cs'), '0 m');
 });
 
@@ -223,7 +223,7 @@ test('trend: nesmyslný vstup nespadne', () => {
   assert.equal(moonTrendShape(undefined), null);
 });
 
-test('🚨 hrot růžice míří NAHORU — otočení dodává app.js', () => {
+test('🚨 hrot růžice míří NAHORU - otočení dodává app.js', () => {
   // Tvar sám musí být v základní poloze (sever), jinak by se otočení
   // z `windDeg` skládalo s vlastním posunem tvaru a nikdo by nedohledal,
   // proč šipka ukazuje o kus vedle.
@@ -247,7 +247,7 @@ test('🚨 střelka v předpovědi míří v základu NAHORU, stejně jako hrot 
   const iHrot = ys.indexOf(Math.min(...ys));
   assert.equal(xs[iHrot], 12, 'hrot je na svislé ose');
   assert.ok(ys[iHrot] < 4, 'a míří nahoru');
-  assert.ok(Math.max(...ys) > 20, 'sahá přes celé políčko — ve 14 px by malý hrot zanikl');
+  assert.ok(Math.max(...ys) > 20, 'sahá přes celé políčko - ve 14 px by malý hrot zanikl');
 });
 
 test('střelka v předpovědi je jen hrot, bez prstence', () => {

@@ -43,12 +43,12 @@ const RANO = PULNOC + 6 * H + 10 * 60000;   // 14. 10. 06:10 místního
 
 test('za světla: hodiny před východem a po západu slunce se nepočítají', () => {
   const hodiny = hodinyZPredpovedi(predpoved());
-  assert.equal(hodiny[6].den, false, '06:00–07:00 je tma');
+  assert.equal(hodiny[6].den, false, '06:00-07:00 je tma');
   assert.equal(hodiny[7].den, true);
-  assert.equal(hodiny[18].den, false, 'polovina hodiny 18–19 je po západu (18:30)');
+  assert.equal(hodiny[18].den, false, 'polovina hodiny 18-19 je po západu (18:30)');
 });
 
-test('za dobrého počasí vyhrává nejbližší okno — kolo 07:00–09:00', () => {
+test('za dobrého počasí vyhrává nejbližší okno - kolo 07:00-09:00', () => {
   const o = nejlepsiOkno(hodinyZPredpovedi(predpoved()), 'kolo', RANO);
   assert.equal(o.start, PULNOC + 7 * H);
   assert.equal(o.konec, PULNOC + 9 * H);
@@ -59,7 +59,7 @@ test('🚨 hodina deště uprostřed okno pokazí celé; vybere se jiné', () =>
   // Prší 8–9 a 13–14; jinak hezky.
   const fc = predpoved((h) => (h === 8 || h === 13 ? { pst: 80, srazky: 1.2, kod: 61 } : {}));
   const o = nejlepsiOkno(hodinyZPredpovedi(fc), 'kolo', RANO);
-  assert.equal(o.start, PULNOC + 9 * H, 'první dvouhodinovka bez deště je 9–11');
+  assert.equal(o.start, PULNOC + 9 * H, 'první dvouhodinovka bez deště je 9-11');
 });
 
 test('chladné ráno, teplejší odpoledne → okno odpoledne, ne hned', () => {
@@ -83,20 +83,20 @@ test('🚨 nic se nenašlo → řekne se PROČ, ne prázdno', () => {
   assert.match(textOkna(zima, { lang: 'cs', units: METRIC, timeZone: TZ, nowMs: RANO }), /moc zima/);
 });
 
-test('okno, které už běží, se nenabízí — od příští celé hodiny', () => {
+test('okno, které už běží, se nenabízí - od příští celé hodiny', () => {
   const o = nejlepsiOkno(hodinyZPredpovedi(predpoved()), 'beh', PULNOC + 10 * H + 20 * 60000);
   assert.equal(o.start, PULNOC + 11 * H);
 });
 
-test('věta: den, čas od–do, sucho / déšť %, pocitová teplota a vítr', () => {
+test('věta: den, čas od-do, sucho / déšť %, pocitová teplota a vítr', () => {
   const o = nejlepsiOkno(hodinyZPredpovedi(predpoved()), 'kolo', RANO);
   assert.equal(textOkna(o, { lang: 'cs', units: METRIC, timeZone: TZ, nowMs: RANO }),
-    'Dnes 07:00–09:00 · sucho, pocitově 16 °C, vítr do 8 km/h');
+    'Dnes 07:00-09:00 · sucho, pocitově 16 °C, vítr do 8 km/h');
   // Zítra a s mírnou šancí na déšť.
   const fc = predpoved((h) => (h < 24 ? { pst: 90, srazky: 2, kod: 61 } : { pst: 20 }));
   const z = nejlepsiOkno(hodinyZPredpovedi(fc), 'kolo', RANO);
   assert.match(textOkna(z, { lang: 'en', units: METRIC, timeZone: TZ, nowMs: RANO }),
-    /^Tomorrow 07:00–09:00 · rain 20%, feels 16 °C, wind up to 8 km\/h$/);
+    /^Tomorrow 07:00-09:00 · rain 20%, feels 16 °C, wind up to 8 km\/h$/);
 });
 
 test('skóre: ideál 100, vítr a chlad ubírají, za mezí nula', () => {

@@ -72,7 +72,7 @@ test('body cesty: čas od odjezdu podle rychlostního profilu, ne úměrou', () 
   assert.deepEqual(v.map((b) => b.s), plan.points.map((p) => Math.round(p.etaMs / 1000)));
 });
 
-test('dlouhá cesta se vejde celá — krok se prodlouží, konec se neuřízne', () => {
+test('dlouhá cesta se vejde celá - krok se prodlouží, konec se neuřízne', () => {
   const dlouha = { ...TRASA, totalDistanceM: 600000, totalDurationS: 6 * 3600, legs: [],
     points: [[50, 12], [50, 20.4]] };
   const v = vzorkyCesty(dlouha);
@@ -221,7 +221,7 @@ test('smazaná trasa se přestane hlídat', () => {
 });
 
 test('dny jako krátký text', () => {
-  assert.equal(dnyText([1, 2, 3, 4, 5], 'cs'), 'Po–Pá');
+  assert.equal(dnyText([1, 2, 3, 4, 5], 'cs'), 'Po-Pá');
   assert.equal(dnyText([1, 2, 3, 4, 5, 6, 7], 'cs'), 'každý den');
   assert.equal(dnyText([6, 7], 'cs'), 'So, Ne');
   assert.equal(dnyText([1, 3, 5], 'en'), 'Mon, Wed, Fri');
@@ -254,7 +254,7 @@ test('stavitel se zeptá na všechny body jedním dotazem a vrátí větu', asyn
   assert.match(r.text, /^Odjezd v 07:15: po celé cestě sucho/);
 });
 
-test('stavitel mlčí u vadných bodů a u odjezdu mimo rozsah — a nesahá ven', async () => {
+test('stavitel mlčí u vadných bodů a u odjezdu mimo rozsah - a nesahá ven', async () => {
   const v = vzorkyCesty(TRASA);
   let ven = 0;
   const f = async () => { ven++; return { ok: true, json: async () => ({}) }; };

@@ -149,7 +149,7 @@ export function nextFrame(frames, index, opts = {}) {
  * Vrací KLÍČ pro překlad, ne hotovou větu.
  */
 export function frameLabel(frame, timeZone, locale) {
-  if (!frame) return { time: '—', forecast: false };
+  if (!frame) return { time: '-', forecast: false };
   return {
     time: new Intl.DateTimeFormat(locale || 'en', {
       hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone || 'UTC',

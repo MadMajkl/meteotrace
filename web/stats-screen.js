@@ -17,7 +17,7 @@
 
 import { t, tf, tp } from './lib/i18n.js';
 import { apiGet, createRequestGroup } from './lib/api.js';
-import { formatTemp, formatPrecip, formatWind, formatPressure, SYMBOL } from './lib/units.js';
+import { formatTemp, formatTempRange, formatPrecip, formatWind, formatPressure, SYMBOL } from './lib/units.js';
 import { isUsablePoint, placeLabel } from './lib/geo-query.js';
 import {
   PERIODS, periodRange, localToday, daysBetween, dayMs, addDays, hourIso,
@@ -97,6 +97,14 @@ function hodina(iso, datum = '', zdroj = null) {
 }
 
 const temp = (c, digits = 1) => formatTemp(c, stav().units, stav().lang, digits);
+/**
+ * Rozsah teplot „-5 až -2 °C" (R55). Mínus i oddělovač by byly tentýž
+ * spojovník a „-5 °C - -2 °C" se nedá přečíst. Chybí-li jeden kraj, stojí
+ * na jeho místě „-" (prázdná hodnota se nesmí tvářit jako číslo).
+ */
+const rozsahTeplot = (min, max) => (min == null || max == null
+  ? tf('tempRange.range', { min: temp(min, 0), max: temp(max, 0) }, stav().lang)
+  : formatTempRange(min, max, stav().units, stav().lang, tf));
 const srazky = (mm) => formatPrecip(mm, stav().units, stav().lang);
 const vitr = (kmh) => formatWind(kmh, stav().units, stav().lang);
 const tlak = (hpa) => formatPressure(hpa, stav().units, stav().lang);
@@ -104,7 +112,7 @@ const dni = (n) => tp('stats.days', n, {}, stav().lang);
 
 /** Procenta (vlhkost, oblačnost). Prázdno je pomlčka, ne nula. */
 function pct(v) {
-  if (v == null || !Number.isFinite(v)) return '—';
+  if (v == null || !Number.isFinite(v)) return '-';
   return `${new Intl.NumberFormat(stav().lang, { maximumFractionDigits: 0 }).format(v)} %`;
 }
 
@@ -322,9 +330,9 @@ function vykresliSouhrn(s) {
     s.wettestDay && s.wettestDay.value > 0
       && bunka(t('stats.wettest', L), srazky(s.wettestDay.value), den(s.wettestDay.date)),
     s.dryStreak.days > 0 && bunka(t('stats.dryStreak', L), dni(s.dryStreak.days),
-      s.dryStreak.days > 1 ? `${den(s.dryStreak.from)} – ${den(s.dryStreak.to)}` : den(s.dryStreak.from)),
+      s.dryStreak.days > 1 ? `${den(s.dryStreak.from)} - ${den(s.dryStreak.to)}` : den(s.dryStreak.from)),
     s.wetStreak.days > 1 && bunka(t('stats.wetStreak', L), dni(s.wetStreak.days),
-      `${den(s.wetStreak.from)} – ${den(s.wetStreak.to)}`),
+      `${den(s.wetStreak.from)} - ${den(s.wetStreak.to)}`),
     s.cloudMean !== null && bunka(t('stats.cloud', L), pct(s.cloudMean),
       tp('stats.clearDays', s.clearDays, {}, L)),
     s.gustMax && bunka(t('stats.gust', L), vitr(s.gustMax.value), den(s.gustMax.date)),
@@ -610,7 +618,7 @@ function kdyBod(p, krok, zdroj) {
   if (krok === 'hour') return hodina(p.time, 'rok', zdroj);
   const rozsah = () => {
     const ruzneRoky = p.from.slice(0, 4) !== p.to.slice(0, 4);
-    return `${den(p.from, ruzneRoky)} – ${den(p.to, true)}`;
+    return `${den(p.from, ruzneRoky)} - ${den(p.to, true)}`;
   };
   if (krok === 'week') return rozsah();
   if (krok === 'month') {
@@ -831,7 +839,7 @@ function hodnotyDnu(s, v, hodiny = false) {
   const jm = (k) => t(`stats.series.${k}`, L);
   switch (v) {
     case 'feels':
-      return [`${temp(s.feelsMin?.value, 0)} – ${temp(s.feelsMax?.value, 0)}`];
+      return [rozsahTeplot(s.feelsMin?.value, s.feelsMax?.value)];
     case 'precip':
       return [srazky(s.precipSum), hodiny
         ? tp('stats.rainHours', s.rainHours, {}, L) : tp('stats.rainDays', s.rainDays, {}, L)];
@@ -839,7 +847,7 @@ function hodnotyDnu(s, v, hodiny = false) {
       return [`${jm('wind')} ${vitr(s.windMax?.value)}`, `${jm('gust')} ${vitr(s.gustMax?.value)}`,
         s.windDir && t(`windDirLong.${s.windDir.key}`, L)];
     case 'humidity':
-      return [prumer(pct(s.humidityMean)), `${pct(s.humidityMin?.value)} – ${pct(s.humidityMax?.value)}`];
+      return [prumer(pct(s.humidityMean)), `${pct(s.humidityMin?.value)} - ${pct(s.humidityMax?.value)}`];
     case 'cloud':
       return hodiny ? [prumer(pct(s.cloudMean))]
         : [prumer(pct(s.cloudMean)), tp('stats.clearDays', s.clearDays, {}, L)];
@@ -850,9 +858,9 @@ function hodnotyDnu(s, v, hodiny = false) {
             value: rozdilTlaku(s.pressureChange.value), hours: s.pressureChange.hours,
           }, L)];
       }
-      return [prumer(tlak(s.pressureMean)), `${tlak(s.pressureMin?.value)} – ${tlak(s.pressureMax?.value)}`];
+      return [prumer(tlak(s.pressureMean)), `${tlak(s.pressureMin?.value)} - ${tlak(s.pressureMax?.value)}`];
     default:
-      return [prumer(temp(s.tempMean)), `${temp(s.tempMin?.value, 0)} – ${temp(s.tempMax?.value, 0)}`];
+      return [prumer(temp(s.tempMean)), rozsahTeplot(s.tempMin?.value, s.tempMax?.value)];
   }
 }
 
@@ -920,10 +928,10 @@ export async function refreshStats() {
   $('stats-range').textContent = rozsah.hours ? ''
     : rozsah.years
       ? tf('stats.rangeYears', { from: rozsah.from.slice(0, 4), to: rozsah.to.slice(0, 4) }, L)
-      : `${den(rozsah.from, true)} – ${den(rozsah.to, true)} · ${dni(daysBetween(rozsah.from, rozsah.to))}`;
+      : `${den(rozsah.from, true)} - ${den(rozsah.to, true)} · ${dni(daysBetween(rozsah.from, rozsah.to))}`;
   const rozsahHodin = (data) => {
     $('stats-range').textContent = data?.from
-      ? `${hodina(data.from, 'den', data)} – ${hodina(data.to, 'den', data)} · ${tp('stats.hours', data.hourly.time.length, {}, L)}`
+      ? `${hodina(data.from, 'den', data)} - ${hodina(data.to, 'den', data)} · ${tp('stats.hours', data.hourly.time.length, {}, L)}`
       : '';
   };
 

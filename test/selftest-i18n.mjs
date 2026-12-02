@@ -227,10 +227,10 @@ test('🚨 převody: chybějící hodnota nesmí být nula', () => {
 });
 
 test('formát: chybějící hodnota se ukáže jako pomlčka', () => {
-  assert.equal(formatTemp(null, METRIC, 'cs'), '—');
-  assert.equal(formatWind(null, METRIC, 'cs'), '—');
-  assert.equal(formatPrecip(null, METRIC, 'cs'), '—');
-  assert.equal(formatDistance(null, METRIC, 'cs'), '—');
+  assert.equal(formatTemp(null, METRIC, 'cs'), '-');
+  assert.equal(formatWind(null, METRIC, 'cs'), '-');
+  assert.equal(formatPrecip(null, METRIC, 'cs'), '-');
+  assert.equal(formatDistance(null, METRIC, 'cs'), '-');
 });
 
 test('🚨 formát: číslo se řídí jazykem, hodnota jednotkou', () => {
@@ -267,7 +267,7 @@ test('formát: trvání', () => {
   assert.equal(formatDuration(600, 'cs', l), '10 min');
   assert.equal(formatDuration(3600, 'cs', l), '1 h');
   assert.equal(formatDuration(5400, 'cs', l), '1 h 30 min');
-  assert.equal(formatDuration(null, 'cs', l), '—');
+  assert.equal(formatDuration(null, 'cs', l), '-');
 });
 
 test('směr větru: 350° je sever, ne severoseverozápad', () => {
@@ -428,4 +428,122 @@ test('🚨 karusel u terče „Tady" má v každém jazyce právě tři neprázd
     assert.equal(slova.length, 3, lang);
     assert.ok(slova.every((s) => s.trim()), lang);
   }
+});
+
+test('🚨 rozsah teplot se píše „až", ne spojovníkem (mínus je taky „-")', async () => {
+  // Po R55 je mínus i oddělovač rozsahu tentýž znak a statistiky psaly
+  // „-5 °C - -2 °C". Miki 2. 12. 2026: „až" jako karta Kdy ven.
+  const { formatTempRange, METRIC } = await import('../web/lib/units.js');
+  const { tf } = await import('../web/lib/i18n.js');
+  assert.equal(formatTempRange(-5, -2, METRIC, 'cs', tf), '-5 až -2 °C');
+  assert.equal(formatTempRange(-5, -2, METRIC, 'en', tf), '-5 to -2 °C');
+  const obrazovka = await readFile(new URL('../web/stats-screen.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(obrazovka, /temp\([^)]*\)\} - \$\{temp\(/,'statistiky skládají rozsah teplot ručně přes „ - "');
+});
+
+test('🚨 texty appky mají jen krátkou pomlčku „-", žádnou dlouhou ani střední', async () => {
+  // Mikiho pravidlo pro všechny jeho weby a appky (2. 12. 2026, zadání přes
+  // Marketing): ve viditelném textu jen „-". Hlídá se KÓD bez komentářů,
+  // komentáře dlouhou pomlčku mít smějí. Patří sem i „žádná hodnota",
+  // rozsahy „od-do" a stránky, které appka ukazuje mimo JS.
+  const { readdirSync } = await import('node:fs');
+  const koren = new URL('../web/', import.meta.url);
+  const js = [];
+  const projdi = (url) => {
+    for (const e of readdirSync(url, { withFileTypes: true })) {
+      if (e.isDirectory()) { if (e.name !== 'vendor' && e.name !== 'fonts') projdi(new URL(e.name + '/', url)); }
+      else if (e.name.endsWith('.js')) js.push(new URL(e.name, url));
+    }
+  };
+  projdi(koren);
+  assert.ok(js.length > 20, 'test musí opravdu najít zdrojáky');
+  const nalezy = [];
+  for (const url of js) {
+    const jmeno = url.pathname.split('/web/')[1];
+    for (const radek of pomlckyVRetezcich(await readFile(url, 'utf8'))) nalezy.push(`${jmeno}:${radek}`);
+  }
+  for (const f of ['index.html', 'privacy.html', 'manifest.json']) {
+    const text = (await readFile(new URL(f, koren), 'utf8')).replace(/<!--[\s\S]*?-->/g, '');
+    if (/[\u2013\u2014]/.test(text)) nalezy.push(f);
+  }
+  for (const f of ['values', 'values-en']) {
+    const xml = (await readFile(new URL(`../android/app/src/main/res/${f}/strings.xml`, import.meta.url), 'utf8'))
+      .replace(/<!--[\s\S]*?-->/g, '');
+    if (/[\u2013\u2014]/.test(xml)) nalezy.push(`${f}/strings.xml`);
+  }
+  assert.deepEqual(nalezy, [], `dlouhá nebo střední pomlčka v textu: ${nalezy.join(', ')}`);
+});
+
+/**
+ * Řádky, na kterých je dlouhá nebo střední pomlčka UVNITŘ řetězce JS
+ * ('…', "…", `…` i s ${…}). Komentáře a regulární výrazy se přeskočí.
+ * ⚠️ Odstraňovat komentáře regulárním výrazem nestačí: `/*` uvnitř řetězce
+ * nebo `//` v adrese ho rozhodí a nálezy pak padají do komentářů (map.js).
+ */
+function pomlckyVRetezcich(src) {
+  const POMLCKA = /[–—]/;
+  const radky = new Set();
+  const sablony = [];          // pro každou otevřenou ${…}: hloubka složených závorek
+  let i = 0, radek = 1, posledni = '';
+  const znak = () => { if (POMLCKA.test(src[i])) radky.add(radek); };
+  const retezec = (q) => {
+    i++;
+    while (i < src.length && src[i] !== q) {
+      if (src[i] === '\\') { i += 2; continue; }
+      if (src[i] === '\n') radek++;
+      znak(); i++;
+    }
+    i++;
+  };
+  const sablona = () => {      // vrací true, když skončila na ${
+    while (i < src.length) {
+      const c = src[i];
+      if (c === '\\') { i += 2; continue; }
+      if (c === '`') { i++; return false; }
+      if (c === '$' && src[i + 1] === '{') { i += 2; return true; }
+      if (c === '\n') radek++;
+      znak(); i++;
+    }
+    return false;
+  };
+  while (i < src.length) {
+    const c = src[i], d = src[i + 1];
+    if (c === '\n') { radek++; i++; continue; }
+    if (c === '/' && d === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
+    if (c === '/' && d === '*') {
+      i += 2;
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') radek++; i++; }
+      i += 2; continue;
+    }
+    if (c === '"' || c === "'") { retezec(c); posledni = 'a'; continue; }
+    if (c === '`') { i++; if (sablona()) sablony.push(0); posledni = 'a'; continue; }
+    if (c === '{' && sablony.length) sablony[sablony.length - 1]++;
+    if (c === '}' && sablony.length) {
+      if (sablony[sablony.length - 1] === 0) { sablony.pop(); i++; if (sablona()) sablony.push(0); posledni = 'a'; continue; }
+      sablony[sablony.length - 1]--;
+    }
+    if (c === '/' && (posledni === '' || /[(,=:[!&|?{};+\-*%<>~^]/.test(posledni)
+        || /\b(return|typeof|case|of|in)$/.test(src.slice(Math.max(0, i - 8), i).trimEnd()))) {
+      i++; let trida = false;      // regulární výraz
+      while (i < src.length) {
+        const e = src[i];
+        if (e === '\\') { i += 2; continue; }
+        if (e === '[') trida = true; else if (e === ']') trida = false;
+        else if ((e === '/' && !trida) || e === '\n') break;
+        i++;
+      }
+      i++; while (/[a-z]/.test(src[i] || '')) i++;
+      posledni = 'a'; continue;
+    }
+    if (!/\s/.test(c)) posledni = /[\w$)\]]/.test(c) ? 'a' : c;
+    i++;
+  }
+  return [...radky];
+}
+
+test('hlídač pomlček vidí řetězec, ne komentář ani regulární výraz', () => {
+  const ok = "// x — y\n/* a — b */\nconst r = /a–b/;\nconst s = 'url://x';\n";
+  assert.deepEqual(pomlckyVRetezcich(ok), []);
+  assert.deepEqual(pomlckyVRetezcich("const a = 1;\nconst t = 'x — y';"), [2]);
+  assert.deepEqual(pomlckyVRetezcich('const t = `od ${a ? \'x\' : `y`} – do`;'), [1]);
 });

@@ -49,7 +49,7 @@ const SITUACE = [
     kdy: (k) => k.hazard,
     vety: [
       'Po cestě čeká {co}. Mistr učil, že nebezpečí se nemá obcházet, nýbrž objet.',
-      '{co} na trase. Mistr v takových chvílích zásadně nikam nespěchal — a doporučoval totéž.',
+      '{co} na trase. Mistr v takových chvílích zásadně nikam nespěchal - a doporučoval totéž.',
       'Pozor, {co}. Mistr tvrdil, že odvaha bez rozhledu je jen rychlejší způsob, jak se mýlit.',
     ],
   },
@@ -98,7 +98,7 @@ const SITUACE = [
     klic: 'noc',
     kdy: (k) => k.arrivalHour >= 22 || k.arrivalHour < 5,
     vety: [
-      'Příjezd po setmění. Mistr radil dívat se na hvězdy — ovšem až po zastavení.',
+      'Příjezd po setmění. Mistr radil dívat se na hvězdy - ovšem až po zastavení.',
       'Mistr tvrdil, že noc je den, který se stydí. Vy jeďte opatrně.',
     ],
   },
@@ -124,7 +124,7 @@ const SITUACE = [
     vety: [
       'Ani kapka. Mistr by řekl, že příroda dnes nemá námitek.',
       'Počasí bez připomínek. Mistr by na to nenapsal ani jednoaktovku.',
-      'Nic nehrozí. Mistr by v takové chvíli vyrazil bez plánu — my plán máme.',
+      'Nic nehrozí. Mistr by v takové chvíli vyrazil bez plánu - my plán máme.',
     ],
   },
 ];
@@ -152,18 +152,18 @@ const VITR_ODKUD = {
   ],
   e: [
     'Vítr od východu. Mistr ho vinil z toho, že suší prádlo i řeči.',
-    'Východní. Mistr věřil, že přináší zprávy — obvykle ty, o které nikdo nestál.',
+    'Východní. Mistr věřil, že přináší zprávy - obvykle ty, o které nikdo nestál.',
   ],
   se: [
     'Jihovýchodní vítr. Mistr ho nazýval vlažným diplomatem: nikomu neublíží, nikomu nepomůže.',
     'Fouká od jihovýchodu. Mistr by řekl, že příroda dnes není rozhodnutá.',
   ],
   s: [
-    'Jižní vítr. Mistr v něm poznával první příslib léta — i v listopadu.',
+    'Jižní vítr. Mistr v něm poznával první příslib léta - i v listopadu.',
     'Jižák. Mistr tvrdil, že s ním se lépe cestuje i lépe zapomíná.',
   ],
   sw: [
-    'Jihozápadní vítr. Mistr ho podezíral, že za sebou obvykle něco táhne — nejčastěji mraky.',
+    'Jihozápadní vítr. Mistr ho podezíral, že za sebou obvykle něco táhne - nejčastěji mraky.',
     'Fouká od jihozápadu. Mistr v takové chvíli radil vzít si něco přes ramena. Pro jistotu.',
   ],
   w: [
@@ -347,7 +347,7 @@ export function placeQuip(k, lang = 'cs') {
   if (naraz - vitr >= GUST_MARGIN_KMH && naraz >= 40) {
     const vety = [
       'Vítr v nárazech. Mistr říkal, že kdo se opře do větru, má aspoň o co se opřít.',
-      'Nárazový vítr. Mistr v něm nikdy nenosil klobouk — prý z úcty k větru.',
+      'Nárazový vítr. Mistr v něm nikdy nenosil klobouk - prý z úcty k větru.',
     ];
     return vety[otisk(otiskZ) % vety.length];
   }
@@ -367,14 +367,14 @@ export function placeQuip(k, lang = 'cs') {
   if (vitr < 4) {
     const vety = [
       'Bezvětří. Mistr tvrdil, že v takovém tichu se nejlíp slyší vlastní výmluvy.',
-      'Ani lístek se nehne. Mistr by řekl, že příroda dnes odpočívá — a doporučoval totéž.',
+      'Ani lístek se nehne. Mistr by řekl, že příroda dnes odpočívá - a doporučoval totéž.',
     ];
     return vety[otisk(otiskZ) % vety.length];
   }
 
   if (teplota !== null && teplota <= 0) {
     const vety = [
-      'Mrzne. Mistr v mrazu psal nejlépe — prsty prý myslí rychleji, když spěchají domů.',
+      'Mrzne. Mistr v mrazu psal nejlépe - prsty prý myslí rychleji, když spěchají domů.',
       'Pod nulou. Mistr tvrdil, že zima je jen teplo, které se opozdilo.',
     ];
     return vety[otisk(otiskZ) % vety.length];
@@ -390,7 +390,7 @@ export function placeQuip(k, lang = 'cs') {
 
   const vety = [
     'Počasí bez překvapení. Mistr by řekl, že i to je druh zprávy.',
-    'Nic zvláštního se neděje. Mistr takové dny míval nejraději — daly se naplánovat.',
+    'Nic zvláštního se neděje. Mistr takové dny míval nejraději - daly se naplánovat.',
   ];
   return vety[otisk(otiskZ) % vety.length];
 }
@@ -450,7 +450,7 @@ export function okoliQuip(k, lang = 'cs') {
     if (k.hledame === 'slunce' && k.prsiTed && k.prestane) {
       const vety = [
         'Jasno není ani ' + dosah + ' km' + okruh + ', ale kolem ' + k.prestane + ' by tady mělo přestat pršet. Mistr říkal, že konec deště je lepší zpráva než cizí slunce.',
-        'Slunce nikde do ' + dosah + ' km' + okruh + '. Zato déšť by tu měl kolem ' + k.prestane + ' povolit — Mistr by počkal a nikam nejezdil.',
+        'Slunce nikde do ' + dosah + ' km' + okruh + '. Zato déšť by tu měl kolem ' + k.prestane + ' povolit - Mistr by počkal a nikam nejezdil.',
       ];
       return vety[otisk(otiskZ + '|jenkonec') % vety.length];
     }
@@ -461,7 +461,7 @@ export function okoliQuip(k, lang = 'cs') {
         'Ani ' + dosah + ' km' + okruh + ' nikde neprší. Mistr takovým dnům říkal podezřele vydařené.',
       ]
       : [
-        'Jasno není ani ' + dosah + ' km' + okruh + '. Mistr by doporučil knihu a trpělivost — obojí vydrží déle než mraky.',
+        'Jasno není ani ' + dosah + ' km' + okruh + '. Mistr by doporučil knihu a trpělivost - obojí vydrží déle než mraky.',
         'Slunce se do ' + dosah + ' km' + okruh + ' neschovalo, ono tam prostě není. Mistr by to nazval poctivou oblohou.',
       ];
     return vety[otisk(otiskZ) % vety.length];
@@ -485,7 +485,7 @@ export function okoliQuip(k, lang = 'cs') {
     // ⚠️ I tady platí opatrnost širokého kola: na pěti stech kilometrech
     // se neříká „nejblíž prší", ale „o kterém víme".
     const vety = k.siroko ? [
-      'Nejbližší déšť, o kterém víme, je asi ' + km + ' km ' + smerem + kde + ' — a sem má kolem ' + k.dorazi + ' dorazit taky. Mistr tvrdil, že déšť ohlášený předem je skoro zdvořilý.',
+      'Nejbližší déšť, o kterém víme, je asi ' + km + ' km ' + smerem + kde + ' - a sem má kolem ' + k.dorazi + ' dorazit taky. Mistr tvrdil, že déšť ohlášený předem je skoro zdvořilý.',
       'Prší, pokud víme, asi ' + km + ' km ' + smerem + kde + '; sem se to chystá kolem ' + k.dorazi + '. Mistr v takovou chvíli neplánoval nic, co se nedá přeložit.',
     ] : [
       'Nejblíž prší asi ' + km + ' km ' + smerem + kde + ' a kolem ' + k.dorazi + ' to má být tady. Mistr tvrdil, že déšť ohlášený předem je skoro zdvořilý.',
@@ -509,7 +509,7 @@ export function okoliQuip(k, lang = 'cs') {
     if (k.prestane) {
       const vety = [
         'Mělo by to povolit kolem ' + k.prestane + '; ' + jasno + km + ' km ' + smerem + kde + '. Mistr říkal, že čekat na konec deště je levnější než ho objíždět.',
-        'Kolem ' + k.prestane + ' by mělo přestat. Do jasna je to jinak asi ' + km + ' km ' + smerem + kde + ' — Mistr by si počkal.',
+        'Kolem ' + k.prestane + ' by mělo přestat. Do jasna je to jinak asi ' + km + ' km ' + smerem + kde + ' - Mistr by si počkal.',
       ];
       return vety[otisk(otiskZ + '|p' + k.prestane) % vety.length];
     }
@@ -518,7 +518,7 @@ export function okoliQuip(k, lang = 'cs') {
     const vety = k.pohyb === 'odchazi' ? [
       'Tady zatím prší a v nejbližších hodinách to podle předpovědi nepovolí, i když vítr to žene pryč. A ' + jasno + km + ' km ' + smerem + kde + '. Mistr by takové obloze nevěřil ani to zlepšení.',
     ] : [
-      'Prší a dvanáct hodin dopředu se to nelepší. Za jasnem by se muselo asi ' + km + ' km ' + smerem + kde + ' — Mistr by v tom viděl důvod k výletu, ne k čekání.',
+      'Prší a dvanáct hodin dopředu se to nelepší. Za jasnem by se muselo asi ' + km + ' km ' + smerem + kde + ' - Mistr by v tom viděl důvod k výletu, ne k čekání.',
       'Tady prší a konec v dohledu není. A ' + jasno + km + ' km ' + smerem + kde + '. Mistr tvrdil, že takový den se dá jedině přesedět.',
     ];
     return vety[otisk(otiskZ + '|nekonci') % vety.length];
@@ -543,7 +543,7 @@ export function okoliQuip(k, lang = 'cs') {
       uvod + km + ' km ' + smerem + kde + ' a vítr to odsud žene pryč. Mistr říkal, že déšť, který odchází, je ten nejhezčí pohled na oblohu.',
       uvod + km + ' km ' + smerem + kde + ' a vzdaluje se. Mistr by dodal, že tohle je ta správná chvíle věšet prádlo.',
     ] : [
-      uvod + km + ' km ' + smerem + kde + ', ale vítr to vede bokem — sem by to jít nemělo. Mistr takovým mrakům říkal projíždějící.',
+      uvod + km + ' km ' + smerem + kde + ', ale vítr to vede bokem - sem by to jít nemělo. Mistr takovým mrakům říkal projíždějící.',
       uvod + km + ' km ' + smerem + kde + ' a míří mimo nás. Mistr by upozornil, že „mimo" se u počasí píše tužkou.',
     ];
     return vety[otisk(otiskZ + '|' + k.pohyb) % vety.length];

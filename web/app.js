@@ -84,7 +84,7 @@ const $ = (id) => document.getElementById(id);
 const requests = createRequestGroup();
 
 /** ⚠️ Verze se bumpuje až úplně nakonec a na všech místech najednou. */
-const VERZE = '1.5.15';
+const VERZE = '1.5.16';
 
 // Klíč úložiště je sdílený s předstihem při startu (`start.js`).
 
@@ -1894,7 +1894,7 @@ const SKUPINA_OMEZENA = 45;
 function kdyNaTelefonu(ms, ted = Date.now()) {
   const pasmo = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const p = momentParts(ms, ted, pasmo, state.lang);
-  if (!p) return '—';
+  if (!p) return '-';
   if (p.shift === 0) return p.time;
   if (p.shift === 1) return tf('when.tomorrow', { time: p.time }, state.lang);
   if (p.shift === -1) return tf('when.yesterday', { time: p.time }, state.lang);
@@ -2458,7 +2458,7 @@ function applyI18n() {
   }
   $('splash-text').textContent = t('search.placeholder', state.lang);
   vyplnKarusel();
-  document.title = `${t('app.name', state.lang)} — ${t('app.tagline', state.lang)}`;
+  document.title = `${t('app.name', state.lang)} - ${t('app.tagline', state.lang)}`;
   // Sbalený řádek a bublina nad značkou se skládají v kódu, ne ze značek —
   // po přepnutí jazyka by jinak zůstaly v tom předchozím.
   $('btn-menu')?.setAttribute('title', t(nabidkaOtevrena() ? 'nav.menuHide' : 'nav.menu', state.lang));
@@ -3472,7 +3472,7 @@ function render(forecast) {
 
   // Tlak: srovnatelný (QNH) velkým, skutečný tady menším pod ním.
   const tlak = $('d-pressure');
-  tlak.textContent = c.pressure ?? '—';
+  tlak.textContent = c.pressure ?? '-';
   if (c.pressureLocal && c.pressureLocal !== c.pressure) {
     tlak.append(el('span', 'dir', tf('now.pressureLocal', { value: c.pressureLocal }, state.lang)));
   }
@@ -3518,7 +3518,7 @@ function render(forecast) {
   const mesic = $('d-moon');
   mesic.textContent = '';
   if (!view.moon) {
-    mesic.textContent = '—';
+    mesic.textContent = '-';
   } else {
     mesic.append(kresliTvar(moonShape(view.moon.osvetleni, view.moon.dorusta), 'moon-icon'));
     // Šipka „dorůstá / couvá". ⚠️ U úplňku a novu ŽÁDNÁ — v těch dvou
@@ -3935,7 +3935,7 @@ async function ukazMapuTrasy(trasaProMapu) {
  */
 function kdy(ms, pasmo) {
   const p = momentParts(ms, Date.now(), pasmo, state.lang);
-  if (!p) return '—';
+  if (!p) return '-';
   if (p.shift === 0) return p.time;
   // Zítřek slovem, dál datem. „Zítra" se čte líp než „13. 9."; u vzdálenějších
   // dnů je to naopak — ze zkratky dne v týdnu se nepozná, který týden to je.
@@ -5534,20 +5534,20 @@ function vykresliTrasu({ view, plan, trasa, srovnani, mista, useky, odjezd }) {
     const detaily = [];
     let popisSmeru = '';
     if (p.known) {
-      if (p.wind && p.wind !== '—') {
+      if (p.wind && p.wind !== '-') {
         // Celé slovo i tady. Řádek je delší, ale „12 km/h severovýchodní"
         // se dá přečíst; „12 km/h SV" se dá jen tušit.
-        const smerem = p.windDirLong || (p.windDir !== '—' ? p.windDir : '');
+        const smerem = p.windDirLong || (p.windDir !== '-' ? p.windDir : '');
         detaily.push(`${p.wind}${smerem ? ` ${smerem}` : ''}`);
         if (p.windDirLong) popisSmeru = p.windDirLong;
       }
-      if (p.gustsMatter && p.gusts && p.gusts !== '—') {
+      if (p.gustsMatter && p.gusts && p.gusts !== '-') {
         detaily.push(`${t('now.gusts', state.lang).toLowerCase()} ${p.gusts}`);
       }
-      if (p.feelsDiffers && p.feels && p.feels !== '—') {
+      if (p.feelsDiffers && p.feels && p.feels !== '-') {
         detaily.push(`${t('now.feelsLike', state.lang).toLowerCase()} ${p.feels}`);
       }
-      if (p.rain && p.precipProbText && p.precipProbText !== '—') {
+      if (p.rain && p.precipProbText && p.precipProbText !== '-') {
         detaily.push(`${t('now.precipitation', state.lang).toLowerCase()} ${p.precipProbText}`);
       }
     }
@@ -6170,7 +6170,7 @@ function hlidejPrazdnyKrok() {
       'd-humidity', 'd-precip', 'd-cloud', 'd-uv', 'd-sunrise', 'd-sunset',
       'd-moon', 'd-pressure']) {
       const e = $(id);
-      if (e && !e.textContent.trim()) e.textContent = '—';
+      if (e && !e.textContent.trim()) e.textContent = '-';
     }
     $('station').hidden = false;
     $('splash').hidden = true;

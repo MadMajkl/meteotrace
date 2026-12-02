@@ -34,7 +34,7 @@
         v jazyce appky.
     -->
     <string name="widget_popis">Počasí pro poslední známou polohu: teplota, šest hodin dopředu a kdy začne pršet.</string>
-    <string name="widget_prazdny">Otevři MeteoTrace a zjisti polohu — widget pak ukáže počasí tady.</string>
+    <string name="widget_prazdny">Otevři MeteoTrace a zjisti polohu - widget pak ukáže počasí tady.</string>
     <string name="widget_nahled_misto">Praha</string>
     <string name="widget_nahled_popis">Polojasno</string>
     <string name="widget_nahled_veta">Od 16:00 déšť</string>

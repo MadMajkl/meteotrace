@@ -125,7 +125,7 @@ test('popisek: čas v pásmu místa a příznak dopočtu', () => {
 });
 
 test('popisek: chybějící snímek dá pomlčku', () => {
-  assert.equal(frameLabel(null, 'UTC', 'cs').time, '—');
+  assert.equal(frameLabel(null, 'UTC', 'cs').time, '-');
 });
 
 /* ============================================================
@@ -143,7 +143,7 @@ test('🚨 strop přiblížení je pojmenovaná konstanta, ne číslo v mapě', 
   assert.equal(MAX_ZOOM, 7);
 });
 
-test('🚨 dlaždice jsou 512px — u 256px si knihovna říká o úroveň navíc', () => {
+test('🚨 dlaždice jsou 512px - u 256px si knihovna říká o úroveň navíc', () => {
   // MapLibre má vnitřní dlaždici 512, takže u 256px zdroje žádá z+1. Mapa
   // otevřená na zoomu 7 tak sahala rovnou za strop a ukázala cedule.
   assert.equal(TILE_SIZE, 512);
@@ -169,7 +169,7 @@ test('dělicí bod osy je podíl, ne pixely ani index', () => {
   assert.equal(forecastSplit(f), 0.75);
 });
 
-test('🚨 když dopočet chybí, vrací se null — ne nula', () => {
+test('🚨 když dopočet chybí, vrací se null - ne nula', () => {
   // Změřeno 28. 8. 2026: RainViewer vrátil `nowcast` prázdný. Nula by
   // obarvila celou osu jako odhad, tedy by lhala o naměřených snímcích.
   const f = [{ timeMs: 1, forecast: false }, { timeMs: 2, forecast: false }];
@@ -212,7 +212,7 @@ test('krok animace je pojmenovaná konstanta, ne číslo schované v kódu', () 
   assert.ok(PAUZA_SMYCKY_MS > KROK_ANIMACE_MS, 'na konci smyčky se čeká déle');
 });
 
-test('🚨 na „teď" se počká — je to předěl měření a předpovědi', () => {
+test('🚨 na „teď" se počká - je to předěl měření a předpovědi', () => {
   // Bez zdržení proletí nejdůležitější snímek osy stejně rychle jako ostatní
   // a není poznat, kde končí naměřené a začíná dopočtené.
   const f = [

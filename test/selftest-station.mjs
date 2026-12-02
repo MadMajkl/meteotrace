@@ -53,8 +53,8 @@ test('🚨 čas: hodiny se vypisují v pásmu prohlíženého místa', () => {
 });
 
 test('čas: chybějící hodnota se ukáže jako pomlčka', () => {
-  assert.equal(formatClock(null, 'UTC', 'cs'), '—');
-  assert.equal(formatWeekday(undefined, 'UTC', 'cs'), '—');
+  assert.equal(formatClock(null, 'UTC', 'cs'), '-');
+  assert.equal(formatWeekday(undefined, 'UTC', 'cs'), '-');
 });
 
 test('den/noc: řídí se východem a západem, ne hodinou na hodinkách', () => {
@@ -106,7 +106,7 @@ test('pyl: nulové druhy se řadí naspod, ne nahoru', () => {
   assert.equal(view.pollen.at(-1).level, 'none');
 });
 
-test('🚨 pyl: tři stavy se nesmí splést — lítá / nelítá / nevíme', () => {
+test('🚨 pyl: tři stavy se nesmí splést - lítá / nelítá / nevíme', () => {
   const stav = (air) => buildStationView({
     forecast: FORECAST, air, lang: 'cs', units: METRIC, nowMs: NOW,
   }).pollenStatus;
@@ -233,7 +233,7 @@ test('🚨 pohled: nula se nesmí ztratit jako chybějící hodnota', () => {
   // ne chybějící údaj.
   const v = buildStationView({ forecast: FORECAST, lang: 'cs', units: METRIC, nowMs: NOW });
   assert.match(v.current.precip, /0/);
-  assert.ok(!v.current.precip.includes('—'));
+  assert.ok(!v.current.precip.includes('-'));
 });
 
 test('pohled: chybějící údaj v aktuálním stavu se doplní z hodinových dat', () => {
@@ -270,7 +270,7 @@ test('neznámý druh nedostane cizí tvar, ale nic', () => {
   assert.equal(pollenIcon(undefined), null);
 });
 
-test('tvary jsou kreslitelné — mají čáru nebo plochu', () => {
+test('tvary jsou kreslitelné - mají čáru nebo plochu', () => {
   for (const species of ICON_SPECIES) {
     const t = pollenIcon(species);
     assert.ok(t.cara || t.plocha, `${species} nemá co kreslit`);
@@ -441,8 +441,8 @@ test('🚨 začátek letního času (28. 3. 2027): sedm dní i hodinový pruh', 
 
 test('den v týdnu z data: poškozený vstup je pomlčka', () => {
   assert.equal(formatDateWeekday('2026-10-26', 'cs'), 'po');
-  assert.equal(formatDateWeekday('nesmysl', 'cs'), '—');
-  assert.equal(formatDateWeekday(undefined, 'cs'), '—');
+  assert.equal(formatDateWeekday('nesmysl', 'cs'), '-');
+  assert.equal(formatDateWeekday(undefined, 'cs'), '-');
 });
 
 /* ============================================================

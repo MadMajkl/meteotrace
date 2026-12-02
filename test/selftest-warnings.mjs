@@ -171,15 +171,15 @@ test('období: běžící výstraha ukazuje jen konec', () => {
   assert.ok(v.polozky[0].obdobi.startsWith('do '), v.polozky[0].obdobi);
 });
 
-test('🚨 období: výstraha na zítřek má napsané „zítra" — jednou, ne u konce znovu', () => {
+test('🚨 období: výstraha na zítřek má napsané „zítra" - jednou, ne u konce znovu', () => {
   // 10. 11. 2026 ve 22:00: „Kluzké povrchy 03:00–10:00" se četlo jako dnešek.
   const nowMs = Date.parse('2026-11-10T22:00:00+01:00');
   const w = vystraha({ onset: '2026-11-11T03:00:00+01:00', expires: '2026-11-11T10:00:00+01:00' });
   const payload = { warnings: [w], pokryto: true, filtrovano: true, sent: '2026-11-10T21:00:00+01:00' };
   const cs = buildWarningsView({ payload, lang: 'cs', nowMs }).polozky[0].obdobi;
-  assert.match(cs, /^zítra \d{1,2}:\d{2}–\d{1,2}:\d{2}$/, cs);
+  assert.match(cs, /^zítra \d{1,2}:\d{2}-\d{1,2}:\d{2}$/, cs);
   const en = buildWarningsView({ payload, lang: 'en', nowMs }).polozky[0].obdobi;
-  assert.match(en, /^tomorrow \d{1,2}:\d{2}–\d{1,2}:\d{2}$/, en);
+  assert.match(en, /^tomorrow \d{1,2}:\d{2}-\d{1,2}:\d{2}$/, en);
   // Běžící výstraha, která skončí zítra: „do zítra 10:00".
   const bezi = vystraha({ onset: '2026-11-10T20:00:00+01:00', expires: '2026-11-11T10:00:00+01:00' });
   const b = buildWarningsView({ payload: { ...payload, warnings: [bezi] }, lang: 'cs', nowMs }).polozky[0].obdobi;
@@ -187,12 +187,12 @@ test('🚨 období: výstraha na zítřek má napsané „zítra" — jednou, ne
   // Dnešní zůstává bez dne.
   const dnes = vystraha({ onset: '2026-11-10T23:00:00+01:00', expires: '2026-11-10T23:30:00+01:00' });
   const d = buildWarningsView({ payload: { ...payload, warnings: [dnes] }, lang: 'cs', nowMs }).polozky[0].obdobi;
-  assert.match(d, /^\d{1,2}:\d{2}–\d{1,2}:\d{2}$/, d);
+  assert.match(d, /^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/, d);
 });
 
 test('období: budoucí výstraha ukazuje začátek i konec', () => {
   const v = pohled({ warnings: [vystraha({ onset: za(2), expires: za(5) })], pokryto: true, filtrovano: true });
-  assert.ok(v.polozky[0].obdobi.includes('–'), v.polozky[0].obdobi);
+  assert.ok(v.polozky[0].obdobi.includes('-'), v.polozky[0].obdobi);
 });
 
 /* ============================================================
@@ -247,7 +247,7 @@ test('🚨 tatáž výstraha vydaná víckrát se sloučí do jednoho řádku', 
   assert.ok(v.polozky[0].popis.includes('Louny'), 'místa se spojí, ne zahodí');
 });
 
-test('slučují se jen opravdu shodné — jiný čas je jiná výstraha', () => {
+test('slučují se jen opravdu shodné - jiný čas je jiná výstraha', () => {
   const v = pohled({
     warnings: [vystraha({ onset: za(1) }), vystraha({ onset: za(3) })],
     pokryto: true, filtrovano: true,
@@ -255,7 +255,7 @@ test('slučují se jen opravdu shodné — jiný čas je jiná výstraha', () =>
   assert.equal(v.polozky.length, 2);
 });
 
-test('slučují se jen opravdu shodné — jiná závažnost je jiná výstraha', () => {
+test('slučují se jen opravdu shodné - jiná závažnost je jiná výstraha', () => {
   const v = pohled({
     warnings: [vystraha({ severity: 'Severe' }), vystraha({ severity: 'Moderate' })],
     pokryto: true, filtrovano: true,
@@ -286,12 +286,12 @@ test('🚨 nejistota jedné kopie nezpochybní druhou, přesnou', () => {
    musí jen aktuální výstrahy."* Mrtvý zdroj se pořád nesmí tvářit jako klid
    (stav není 'zadne'), jen se o něm nemluví. */
 
-test('🚨 zastaralý zdroj se NESMÍ tvářit jako klid — a nic se neukáže', () => {
+test('🚨 zastaralý zdroj se NESMÍ tvářit jako klid - a nic se neukáže', () => {
   const tridny = new Date(TEĎ - 3 * 24 * 3600_000).toISOString();
   const v = pohled({ warnings: [], misto: { nazev: 'Litoměřice' }, pokryto: true, filtrovano: true, sent: tridny });
   assert.equal(v.stav, 'zastaralé');
   assert.notEqual(v.stav, 'zadne', 'tři dny staré ticho není klid');
-  assert.equal(v.zprava, '', 'žádná věta — karta se schová celá');
+  assert.equal(v.zprava, '', 'žádná věta - karta se schová celá');
   assert.deepEqual(v.polozky, []);
 });
 
@@ -382,7 +382,7 @@ const ODPOVED = () => ({
   ],
 });
 
-test('🚨 bez „Nízká" v ⚙ nízká výstraha v kartě NENÍ — vypnuto, Střední, Vysoká', () => {
+test('🚨 bez „Nízká" v ⚙ nízká výstraha v kartě NENÍ - vypnuto, Střední, Vysoká', () => {
   for (const notify of ['', undefined, 'Moderate', 'Severe', 'Extreme']) {
     const v = buildWarningsView({ payload: vystrahyProKartu(ODPOVED(), notify), lang: 'cs', nowMs: TEĎ });
     const nadpisy = v.polozky.map((p) => p.nadpis);
@@ -406,7 +406,7 @@ test('jen nízké výstrahy = karta jako za klidu, ne „nepodařilo se načíst
   assert.deepEqual(v.polozky, []);
 });
 
-test('⚠️ chybějící odpověď zůstane chybějící — zúžení z ní neudělá klid', () => {
+test('⚠️ chybějící odpověď zůstane chybějící - zúžení z ní neudělá klid', () => {
   assert.equal(vystrahyProKartu(null, ''), null);
   assert.equal(buildWarningsView({ payload: vystrahyProKartu(null, ''), lang: 'cs', nowMs: TEĎ }).stav, 'nedostupne');
   const vadna = { warnings: 'nesmysl' };

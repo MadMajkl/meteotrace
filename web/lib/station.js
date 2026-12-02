@@ -49,7 +49,7 @@ export function parseLocalTime(naive, utcOffsetSeconds = 0) {
 
 /** Hodina a minuta v pásmu daného místa. */
 export function formatClock(ms, timeZone, locale) {
-  if (!Number.isFinite(ms)) return '—';
+  if (!Number.isFinite(ms)) return '-';
   return new Intl.DateTimeFormat(locale || 'en', {
     hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone || 'UTC',
   }).format(new Date(ms));
@@ -57,7 +57,7 @@ export function formatClock(ms, timeZone, locale) {
 
 /** Zkratka dne v týdnu v pásmu daného místa. */
 export function formatWeekday(ms, timeZone, locale) {
-  if (!Number.isFinite(ms)) return '—';
+  if (!Number.isFinite(ms)) return '-';
   return new Intl.DateTimeFormat(locale || 'en', {
     weekday: 'short', timeZone: timeZone || 'UTC',
   }).format(new Date(ms));
@@ -460,12 +460,12 @@ function nearestIndex(list, target) {
 }
 
 function pct(value, lang) {
-  if (value == null || !Number.isFinite(value)) return '—';
+  if (value == null || !Number.isFinite(value)) return '-';
   return `${new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(value)} %`;
 }
 
 function numOrDash(value, lang) {
-  if (value == null || !Number.isFinite(value)) return '—';
+  if (value == null || !Number.isFinite(value)) return '-';
   return new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(value);
 }
 
@@ -507,7 +507,7 @@ function dirLong(degrees, lang) {
 
 function dirText(degrees, lang) {
   const key = windDirKey(degrees);
-  return key ? t(`windDir.${key}`, lang) : '—';
+  return key ? t(`windDir.${key}`, lang) : '-';
 }
 
 /** Dotaz na předpověď — jediný zdroj je `forecast-query.js` (sdílí ho předstih při startu). */

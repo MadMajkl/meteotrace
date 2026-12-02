@@ -38,7 +38,7 @@ export default {
     step: 'Krok {n} ze {total}',
 
     homeTitle: 'Vítej v MeteoTrace',
-    homeText: 'Předpověď počasí nejen jako statická meteostanice pro místo, které určíš, ale i pro trasu — v každém bodě cesty v čase, kdy tam doopravdy dorazíš. Začneme tím, kde bydlíš.',
+    homeText: 'Předpověď počasí nejen jako statická meteostanice pro místo, které určíš, ale i pro trasu - v každém bodě cesty v čase, kdy tam doopravdy dorazíš. Začneme tím, kde bydlíš.',
     homeLabel: 'Najdi svůj domov',
     homeLocate: 'Použít moji polohu',
 
@@ -48,15 +48,15 @@ export default {
     goalSkip: 'Trasy nepotřebuju',
 
     placeTitle: 'Tohle je tvoje meteostanice',
-    placeText: 'Jedno místo a všechno o něm — teď, po hodinách, radar i výstrahy. Takhle vypadá {place}.',
+    placeText: 'Jedno místo a všechno o něm - teď, po hodinách, radar i výstrahy. Takhle vypadá {place}.',
 
     routeTitle: 'A takhle vypadá trasa',
-    routeText: 'Počasí v každém bodě cesty v čase, kdy tam dorazíš — ne v čase, kdy vyjíždíš. {from} → {to}.',
+    routeText: 'Počasí v každém bodě cesty v čase, kdy tam dorazíš - ne v čase, kdy vyjíždíš. {from} → {to}.',
 
     /* ⚠️ Ukáže se, když se při prvním spuštění nepovede načíst předpověď.
        Bez toho by uvítání vypadalo rozbitě hned na první dojem — a ten
        se neopakuje. */
-    offline: 'Zrovna není spojení, tak chybí počasí. Naskočí, jakmile bude signál — appka je nastavená tak jako tak.',
+    offline: 'Zrovna není spojení, tak chybí počasí. Naskočí, jakmile bude signál - appka je nastavená tak jako tak.',
   },
 
   /* Upozornění na výstrahu.
@@ -66,7 +66,7 @@ export default {
     title: 'Meteo výstraha',
     endedTitle: 'Je po výstrahách',
     endedBody: 'Pro {place} už žádná výstraha neplatí.',
-    titleFor: 'Meteo výstraha — {place}',
+    titleFor: 'Meteo výstraha - {place}',
     setting: 'Upozorňovat na výstrahy',
     off: 'Neupozorňovat',
     level: 'Od závažnosti',
@@ -94,8 +94,8 @@ export default {
     // nechodily a nedalo se zjistit proč — tichá porucha vypadá jako klid.
     statusTitle: 'Stav na pozadí',
     lastCheck: 'Poslední kontrola výstrah a bouřek: {when}.',
-    noCheck: 'Kontrola výstrah zatím neproběhla — první přijde do 15 minut.',
-    lateCheck: 'Poslední kontrola výstrah a bouřek: {when}. To je dlouho — Android appku na pozadí brzdí.',
+    noCheck: 'Kontrola výstrah zatím neproběhla - první přijde do 15 minut.',
+    lateCheck: 'Poslední kontrola výstrah a bouřek: {when}. To je dlouho - Android appku na pozadí brzdí.',
     briefLastMorning: 'Ranní zpráva naposledy: {when}.',
     briefLastEvening: 'Večerní zpráva naposledy: {when}.',
     briefNoneYet: 'Ranní ani večerní zpráva zatím nepřišla.',
@@ -106,13 +106,13 @@ export default {
       prazdne: 'server na ten den neměl předpověď',
       sit: 'nebyla síť',
     },
-    briefNotPlanned: 'Další zpráva není naplánovaná — Android budík zahodil. Otevři appku s povolenou polohou a naplánuje se znovu.',
+    briefNotPlanned: 'Další zpráva není naplánovaná - Android budík zahodil. Otevři appku s povolenou polohou a naplánuje se znovu.',
     batteryFree: 'Šetření baterie: bez omezení.',
-    batteryOptimized: 'Šetření baterie je zapnuté — Android smí upozornění i zprávy zdržet. Spolehlivější je v nastavení appky Baterie → Bez omezení.',
-    batteryRestricted: 'Android appku na pozadí omezuje — upozornění ani zprávy nemusí přijít vůbec. V nastavení appky zvol Baterie → Bez omezení.',
-    channelOff: 'V Androidu je vypnutý kanál „{name}" — z něj nic nepřijde.',
+    batteryOptimized: 'Šetření baterie je zapnuté - Android smí upozornění i zprávy zdržet. Spolehlivější je v nastavení appky Baterie → Bez omezení.',
+    batteryRestricted: 'Android appku na pozadí omezuje - upozornění ani zprávy nemusí přijít vůbec. V nastavení appky zvol Baterie → Bez omezení.',
+    channelOff: 'V Androidu je vypnutý kanál „{name}" - z něj nic nepřijde.',
     openAppSettings: 'Nastavení appky v telefonu',
-    watchingNone: 'Zatím není co hlídat — vyber si místo.',
+    watchingNone: 'Zatím není co hlídat - vyber si místo.',
     denied: 'Android upozornění zakázal. Povolit se dá v nastavení systému.',
     unsupported: 'Tenhle prohlížeč upozornění neumí. V appce z Play fungují.',
     browserOnly: 'V prohlížeči upozorníme, jen když je appka otevřená. Na pozadí to umí appka z Play.',
@@ -122,7 +122,7 @@ export default {
      ⚠️ Věcně a s radou, co dělat — u nebezpečí se nežertuje (26. 8. 2026).
      ⚠️ Místo nejmenuje: to je v nadpisu, který skládá web. */
   storm: {
-    title: 'Bouřka — {place}',
+    title: 'Bouřka - {place}',
     coming: 'Od {from} se blíží bouřka, dorazí asi za {min} min.',
     soon: 'Od {from} se blíží bouřka, dorazí do 10 minut.',
     here: 'Bouřka už je tady.',
@@ -141,7 +141,7 @@ export default {
     title: 'Mapy offline',
     measuring: 'Počítám, kolik toho je…',
     ask: 'Stáhnout mapu, která je vidět? {n} dlaždic, asi {size}.',
-    big: 'Oblast je moc velká — přibliž mapu a zkus to znovu.',
+    big: 'Oblast je moc velká - přibliž mapu a zkus to znovu.',
     working: 'Stahuji {done} z {total} ({size})…',
     done: 'Hotovo: „{name}", {size}. Mapa tu půjde i bez signálu.',
     failed: 'Stahování se nepovedlo, nic se neuložilo. Zkus to znovu se signálem.',
@@ -165,7 +165,7 @@ export default {
     today: 'Dnes',
     tomorrow: 'Zítra',
     later: 'Pozítří',
-    line: '{day} {from}–{to} · {what}',
+    line: '{day} {from}-{to} · {what}',
     dry: 'sucho',
     rainChance: 'déšť {p} %',
     feels: 'pocitově {range}',
@@ -173,8 +173,8 @@ export default {
     quality: { skvele: 'Skvělé', dobre: 'Dobré', snesitelne: 'Dá se' },
     // ⚠️ „Nic" vždycky s důvodem — prázdná karta vypadá jako rozbitá.
     none: {
-      dest: 'Do pozítří suché okno nevychází — pořád prší nebo hrozí déšť.',
-      jev: 'Do pozítří nic — bouřky, sníh nebo mlha.',
+      dest: 'Do pozítří suché okno nevychází - pořád prší nebo hrozí déšť.',
+      jev: 'Do pozítří nic - bouřky, sníh nebo mlha.',
       zima: 'Do pozítří je na tohle venku moc zima.',
       horko: 'Do pozítří je na tohle venku moc horko.',
       vitr: 'Do pozítří na tohle moc fouká.',
@@ -193,10 +193,10 @@ export default {
   // Začátek deště z radaru (R42). ⚠️ Déšť není nebezpečí — tón smí být
   // lehčí, ale věta říká, co dělat. Zdroj se přidává z `storm.source`.
   rain: {
-    title: 'Déšť — {place}',
+    title: 'Déšť - {place}',
     // Nadpis, když server pošle `druh: 'snih'` — vedle věty o sněhu nesmí
     // stát „Déšť“ (Miki 30. 11. 2026: „nerozlišuje to srážky na déšť a sníh“).
-    snowTitle: 'Sněžení — {place}',
+    snowTitle: 'Sněžení - {place}',
     coming: 'Asi za {min} min tu začne pršet.',
     soon: 'Do 10 minut tu začne pršet.',
     advice: 'Prádlo a zvířata pod střechu.',
@@ -224,11 +224,11 @@ export default {
     myLocation: 'Moje poloha',
     noResults: 'Takové místo neznám. Zkus to napsat jinak.',
     searching: 'Hledám…',
-    noFocus: 'Neřadí se podle polohy — ⌖ nabídne okolí.',
+    noFocus: 'Neřadí se podle polohy - ⌖ nabídne okolí.',
     // 🚨 Musí říct, CO Z TOHO PLYNE. „Náhradní zdroj" samo o sobě je
     // technická poznámka; člověk potřebuje vědět, že teď nemá cenu psát
     // ulici s číslem popisným, protože záloha adresy neumí.
-    zeZalohy: 'Náhradní zdroj — adresu s číslem popisným teď nenajdu.',
+    zeZalohy: 'Náhradní zdroj - adresu s číslem popisným teď nenajdu.',
     /* 🚨 Polohu NEHLÁSIT jako „data se nepodařilo načíst" (do 31. 8. 2026 se
        tak hlásila). Poloha nejsou data: kdo to čte, hledá chybu v připojení
        nebo v serveru, kdežto skoro vždycky jde o odepřené povolení — a to
@@ -262,7 +262,7 @@ export default {
     // a končilo „Spravovat uložená mí…" (Miki 13. 10. 2026: zkrátit).
     manage: 'Spravovat místa',
     manageTitle: 'Uložená místa',
-    renameHint: 'Vlevo je adresa, vpravo si místo pojmenuj — Domov, Práce, Babička.',
+    renameHint: 'Vlevo je adresa, vpravo si místo pojmenuj - Domov, Práce, Babička.',
     // ⚠️ Výzva, ne příklad. Pole je prázdné a musí být jasné, že se do něj
     // něco čeká — „Domov, Práce, Babička…" vypadalo jako už vyplněná nabídka.
     namePlaceholder: 'Zadej název',
@@ -279,7 +279,7 @@ export default {
     no: 'Ne',
     // Hlídání uloženého místa (R38) — zvonek ve správě míst.
     watchCol: 'Hlídat',
-    watchStart: 'Hlídat {name} — výstrahy a bouřky i se zavřenou appkou',
+    watchStart: 'Hlídat {name} - výstrahy a bouřky i se zavřenou appkou',
     watchStop: 'Přestat hlídat {name}',
     watchStarted: '{name} se teď hlídá.',
     watchStopped: '{name} se už nehlídá.',
@@ -304,10 +304,10 @@ export default {
     // ⚠️ Správa tras mluví týmiž větami jako správa míst — viz `places`.
     count: 'Využito {count} z {max} tras',
     removed: 'Trasa „{name}“ je odebraná.',
-    full: 'Seznam tras je plný — vypadla nejméně používaná.',
+    full: 'Seznam tras je plný - vypadla nejméně používaná.',
     manage: 'Spravovat trasy',
     title: 'Trasy',
-    renameHint: 'Vlevo je cesta, vpravo si ji pojmenuj — Do práce, K babičce.',
+    renameHint: 'Vlevo je cesta, vpravo si ji pojmenuj - Do práce, K babičce.',
     routeCol: 'Cesta',
     nameCol: 'Název trasy',
     nameLabel: 'Jméno uložené trasy',
@@ -335,25 +335,25 @@ export default {
     walk: 'Pěšky',
     straight: 'Vzdušnou čarou',
     speed: 'Rychlost',
-    speedHint: 'km/h — kluzák, dron i trajekt se pohybují jinak, tohle za tebe neuhodneme.',
-    straightNote: 'Přímá čára po kouli. Nevyhýbá se pevnině — pro let a volnou vodu dobrá, pro plavbu u břehu ne.',
+    speedHint: 'km/h - kluzák, dron i trajekt se pohybují jinak, tohle za tebe neuhodneme.',
+    straightNote: 'Přímá čára po kouli. Nevyhýbá se pevnině - pro let a volnou vodu dobrá, pro plavbu u břehu ne.',
     compute: 'Ukázat počasí',
     summary: 'Souhrn trasy',
     total: 'Celkem',
     alongTheWay: 'Po cestě',
-    needBoth: 'Vyber start i cíl — jinak nemáme kam jet.',
-    sameSpot: 'Start a cíl jsou totéž místo — vyber jiný cíl 😉',
+    needBoth: 'Vyber start i cíl - jinak nemáme kam jet.',
+    sameSpot: 'Start a cíl jsou totéž místo - vyber jiný cíl 😉',
     needStart: 'Cíl mám. Odkud vyrážíš? Polohu se mi zjistit nepodařilo.',
     viaSet: 'Mezibod {n}: {name}.',
     toSet: 'Cíl: {name}.',
-    fromHere: 'Odsud do cíle {to} — počítám počasí po cestě.',
+    fromHere: 'Odsud do cíle {to} - počítám počasí po cestě.',
     computing: 'Počítám trasu…',
     failed: 'Trasu se spočítat nepovedlo. Zkusíme to ještě jednou?',
     noWeather: 'Trasu známe, počasí k ní se ale nepodařilo načíst.',
     // ⚠️ Popisek před číslem, ne holé „205 km, příjezd 18:12". Bez něj se
     // údaj dá číst jako cokoli — zbývající kilometry, ujetá vzdálenost, dojezd.
     result: 'Vzdálenost {distance}, příjezd {arrival}',
-    arrival: 'Příjezd {time} — {what}.',
+    arrival: 'Příjezd {time} - {what}.',
     estimated: 'Časy jsou odhadnuté: nemáme informace o překážkách na trati.',
     beyond: 'Konec trasy je mimo rozsah předpovědi.',
     hazards: {
@@ -375,10 +375,10 @@ export default {
     delayMinutes: {
       one: 'minutu', few: '{count} minuty', many: '{count} minuty', other: '{count} minut',
     },
-    adviceRain: 'Pokud se chceš vyhnout dešti, vyraž o {delay} později — počasí vychází líp.',
-    adviceHazard: 'Pokud se chceš vyhnout tomu nejhoršímu ({what}), vyraž o {delay} později — počasí vychází líp.',
-    adviceRainEarlier: 'Pokud se chceš vyhnout dešti, vyraž o {delay} dřív — počasí vychází líp.',
-    adviceHazardEarlier: 'Pokud se chceš vyhnout tomu nejhoršímu ({what}), vyraž o {delay} dřív — počasí vychází líp.',
+    adviceRain: 'Pokud se chceš vyhnout dešti, vyraž o {delay} později - počasí vychází líp.',
+    adviceHazard: 'Pokud se chceš vyhnout tomu nejhoršímu ({what}), vyraž o {delay} později - počasí vychází líp.',
+    adviceRainEarlier: 'Pokud se chceš vyhnout dešti, vyraž o {delay} dřív - počasí vychází líp.',
+    adviceHazardEarlier: 'Pokud se chceš vyhnout tomu nejhoršímu ({what}), vyraž o {delay} dřív - počasí vychází líp.',
     clear: 'Po cestě neočekáváme déšť.',
     adviceNow: 'Vyrazit teď je stejně dobré jako počkat. Rozhodni se ty.',
     departure: 'Odjezd',
@@ -392,8 +392,8 @@ export default {
     // 🚨 Nic z toho nesmí mlčet: plán, který tiše zmizí nebo se tiše změní,
     // se od vady nedá odlišit.
     departureExpired: 'Plánovaný odjezd už minul, počítám od teď.',
-    departurePast: 'Odjezd nemůže být v minulosti — nastavil jsem nejbližší možný čas.',
-    departureTooFar: 'Předpověď sahá jen {days} dní dopředu — nastavil jsem nejzazší možný čas.',
+    departurePast: 'Odjezd nemůže být v minulosti - nastavil jsem nejbližší možný čas.',
+    departureTooFar: 'Předpověď sahá jen {days} dní dopředu - nastavil jsem nejzazší možný čas.',
     later: '+{hours} h',
     badgeHazard: '{count}× nebezpečí',
     badgeRain: '{count}× déšť',
@@ -568,7 +568,7 @@ export default {
     nowcastChmi: 'Předpověď ČHMÚ',
     disabled: 'Mapa je vypnutá parametrem ?nomap=1 v adrese.',
     mapFailed: 'Mapu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.',
-    noWebgl: 'Tenhle prohlížeč mapu nevykreslí — nemá zapnuté 3D vykreslování (WebGL).',
+    noWebgl: 'Tenhle prohlížeč mapu nevykreslí - nemá zapnuté 3D vykreslování (WebGL).',
   },
 
   // Hodnotit appku (vzor Gulpka). Ukazuje se JEN v androidím obalu.
@@ -615,9 +615,9 @@ export default {
     briefEvening: 'Večer v',
     // 🚨 Musí být vidět, PRO JAKÉ MÍSTO zpráva chodí — poloha je ta poslední,
     // kterou appka zná, a kdo odjel a appku neotevřel, dostane starou (R25).
-    briefsWhere: 'Zprávy chodí pro {place} — poslední místo, kde appka zjistila polohu.',
+    briefsWhere: 'Zprávy chodí pro {place} - poslední místo, kde appka zjistila polohu.',
     briefsNoPlace: 'Zatím není odkud: zprávy chodí pro poslední zjištěnou polohu, a tu appka ještě nemá. Klepni na ⌖ u hledání.',
-    briefsWeb: 'V prohlížeči zprávy chodit neumí — potřebují appku z Google Play.',
+    briefsWeb: 'V prohlížeči zprávy chodit neumí - potřebují appku z Google Play.',
     version: 'MeteoTrace {version}',
     sources: 'Předpověď a pyl: Open-Meteo. Radar: RainViewer, předpověď srážek ČHMÚ (CC BY 4.0). Výstrahy: ČHMÚ, záloha MeteoAlarm. Bouřky: radar ČHMÚ (CC BY 4.0). Mapa: vlastní dlaždice z dat OpenStreetMap (ODbL). Trasy a hledání: openrouteservice / HeiGIT. Hranice území: ČÚZK RÚIAN.',
   },
@@ -630,13 +630,13 @@ export default {
     open: 'Podpořit appku',
     title: 'Podpořit MeteoTrace',
     intro: 'Appka je zdarma, bez reklam a nic v ní není schované za platbu. Jestli tě někdy nechala dojet suchého, můžeš přihodit korunu.',
-    nothing: 'Dar nic neodemyká — není co odemykat. Celá appka je zdarma a zůstane.',
+    nothing: 'Dar nic neodemyká - není co odemykat. Celá appka je zdarma a zůstane.',
     qrTitle: 'QR platba',
-    qrNote: 'Naskenuj ji v bankovní appce — účet i částka se vyplní samy.',
+    qrNote: 'Naskenuj ji v bankovní appce - účet i částka se vyplní samy.',
     amount: 'Částka',
     customLabel: 'Nebo vlastní částka (Kč)',
     account: 'Účet: {iban}',
-    noAmount: 'V kódu není částka — banka se zeptá.',
+    noAmount: 'V kódu není částka - banka se zeptá.',
     withAmount: 'V kódu je {amount} Kč.',
     /* ⚠️ Když se kód nepovede nakreslit, musí zůstat cesta k zaplacení. */
     qrFailed: 'Kód se nepodařilo nakreslit. Číslo účtu nad ním funguje stejně dobře.',
@@ -648,7 +648,7 @@ export default {
     noteWhy: 'Revolut ani PayPal poznámku samy nevyplní. Podle ní se pozná, že dar mířil na MeteoTrace.',
     copy: 'Kopírovat',
     copied: 'Zkopírováno',
-    copyFailed: 'Označeno — zkopíruj sám',
+    copyFailed: 'Označeno - zkopíruj sám',
     thanks: 'Díky i za to, že jsi dočetl až sem.',
   },
 
@@ -658,11 +658,11 @@ export default {
     title: 'Další od nás',
     note: 'Naše vlastní projekty, ne reklama třetí strany.',
     mob: 'Záloha celého počítače, ze které se opravdu vrátíš, a záchranné médium, které nastartuje i bez Windows. Pro Windows 10 a 11, zdarma.',
-    mobAlt: 'Master of Backups (MoB) – záloha celého počítače a záchranné médium pro Windows',
+    mobAlt: 'Master of Backups (MoB) - záloha celého počítače a záchranné médium pro Windows',
     // Česky i slovensky mluvícím česká stránka MoBa, ostatním anglická.
     mobUrl: 'https://mobackup.cz/cs/',
     mobImg: 'img/mob-cs.webp',
-    gulpka: 'Napij se — připomínač pitného režimu',
+    gulpka: 'Napij se - připomínač pitného režimu',
     vtcleaner: 'Bezpečný čistič Windows',
     itrady: 'Praktické rady a tipy ze světa IT',
     mailnino: 'E-mailový klient, který umí datovky',
@@ -670,7 +670,7 @@ export default {
     // služba: „Placená služba." na konci musí zůstat, „zdarma" nikdy.
     webnino: 'Kompletní a komfortní e-mailový program v prohlížeči. Přidáš si schránky, které už máš, i datové schránky a pošta se třídí a odesílá, i když máš vypnutý počítač. Placená služba.',
     webninoAlt: 'webnino - e-mailový program v prohlížeči',
-    madmajkl: 'Hudba Michala Foista — album, klipy, zpěvník',
+    madmajkl: 'Hudba Michala Foista - album, klipy, zpěvník',
     madmajklEshop: 'CD a merch MadMajkl',
   },
 
@@ -740,7 +740,7 @@ export default {
     departure: 'Odjezd',
     days: 'Dny',
     onlyHazard: 'Jen když po cestě něco hrozí',
-    note: 'Ozvu se hodinu před odjezdem — co čeká po cestě a jestli je lepší vyrazit dřív nebo později.',
+    note: 'Ozvu se hodinu před odjezdem - co čeká po cestě a jestli je lepší vyrazit dřív nebo později.',
     save: 'Hlídat',
     update: 'Uložit',
     stop: 'Přestat hlídat',
@@ -752,8 +752,8 @@ export default {
     stopped: 'Cesta „{name}“ se už nehlídá.',
     // Stav na pozadí v nastavení.
     statusNext: '{name}: příští kontrola {when}.',
-    statusNotPlanned: '{name}: další kontrola není naplánovaná — otevři správu tras a ulož hlídání znovu.',
-    statusNothing: 'Telefon žádnou cestu nehlídá, ač appka nějakou hlídanou má — otevři správu tras a ulož hlídání znovu.',
+    statusNotPlanned: '{name}: další kontrola není naplánovaná - otevři správu tras a ulož hlídání znovu.',
+    statusNothing: 'Telefon žádnou cestu nehlídá, ač appka nějakou hlídanou má - otevři správu tras a ulož hlídání znovu.',
     statusFailed: '{name}: budík zazvonil {when}, ale upozornění nepřišlo: {why}.',
   },
 
@@ -789,7 +789,7 @@ export default {
     // ⚠️ NE „výstrahy se nevydávají" — pro New York se vydávají, jen my
     // sledujeme evropský systém. Tvrdit uživateli klid, o kterém nic nevíme,
     // je horší než přiznat mezeru.
-    outside: 'Výstrahy pro tuhle oblast neumíme — sledujeme evropský systém.',
+    outside: 'Výstrahy pro tuhle oblast neumíme - sledujeme evropský systém.',
     unsure: 'Nevím, kterých míst se týkají, tak ukazuju všechny.',
     unavailable: 'Výstrahy se nepodařilo načíst.',
     /* 🚨 Jak je zpráva stará, stojí u výstrah VŽDYCKY (Michal 25. 9. 2026).
@@ -806,7 +806,7 @@ export default {
     areaUncertain: 'Nepodařilo se přesně určit, kde platí.',
     from: 'od {time}',
     until: 'do {time}',
-    fromUntil: '{from}–{until}',
+    fromUntil: '{from}-{until}',
     severity: {
       extreme: 'Extrémní',
       severe: 'Vysoká',
@@ -835,10 +835,10 @@ export default {
     },
     from: 'Od',
     to: 'Do',
-    rangeYears: 'Roky {from}–{to}',
+    rangeYears: 'Roky {from}-{to}',
     loading: 'Načítám, jak tam bylo…',
     empty: 'Pro tohle období žádné údaje nemám.',
-    pickRange: 'Vyber obě data — od kdy do kdy.',
+    pickRange: 'Vyber obě data - od kdy do kdy.',
     noPlace: 'Nejdřív vyber místo: najdi ho nahoře, nebo klepni na uložené.',
     noRoute: 'Nejdřív zadej trasu na záložce Trasa. Tady pak uvidíš, jak bylo na startu, zastávkách a v cíli.',
     failed: 'Historii počasí se nepodařilo načíst. Zkus to za chvíli znovu.',
@@ -943,16 +943,16 @@ export default {
     routeVia: 'Zastávka {n}',
     routeEnd: 'Cíl',
     years: 'Roky',
-    yearsMean: 'Průměr {from}–{to}',
+    yearsMean: 'Průměr {from}-{to}',
     change: 'Oteplení',
-    changeNote: '{from}–{to} proti 1961–1990',
+    changeNote: '{from}-{to} proti 1961-1990',
     warmestYear: 'Nejteplejší rok',
     coldestYear: 'Nejchladnější rok',
     wettestYear: 'Nejdeštivější rok',
     driestYear: 'Nejsušší rok',
     warmestShort: 'nejtepleji {year}',
     partialYear: 'Rok {year} není celý, do rekordů ani do grafu se nepočítá.',
-    source: 'Údaje jsou z meteorologického modelu v síti asi 10–25 km, ne z jedné stanice. V horách a údolích se můžou lišit. Zdroj: Open-Meteo.',
+    source: 'Údaje jsou z meteorologického modelu v síti asi 10-25 km, ne z jedné stanice. V horách a údolích se můžou lišit. Zdroj: Open-Meteo.',
   },
 
   /* Povolení polohy v nastavení (30. 9. 2026). Logika je v lib/location-access.js.
@@ -968,7 +968,7 @@ export default {
     turnOn: 'Zapnout polohu',
     askHint: 'Bez ní nejede „Tady“, widget ani ranní zpráva.',
     grantedHint: 'Naposledy zjištěná: {place}.',
-    deniedHintApp: 'Když se Android sám nezeptá, otevře se nastavení telefonu — zapni tam v Oprávnění Polohu.',
+    deniedHintApp: 'Když se Android sám nezeptá, otevře se nastavení telefonu - zapni tam v Oprávnění Polohu.',
     deniedHintWeb: 'Prohlížeč má polohu pro tuhle stránku zakázanou. Povol ji u ikony zámku vedle adresy a načti stránku znovu.',
     offHint: 'Appka povolení má, ale poloha je v telefonu vypnutá.',
     deniedNotice: 'Poloha není povolená. Zapneš ji v nastavení (⚙) jedním klepnutím.',
@@ -981,8 +981,8 @@ export default {
   },
 
   error: {
-    offline: 'Jsi bez připojení — tohle jsou naposledy stažená data.',
-    stale: 'Nepodařilo se obnovit — tahle data jsou {age} stará.',
+    offline: 'Jsi bez připojení - tohle jsou naposledy stažená data.',
+    stale: 'Nepodařilo se obnovit - tahle data jsou {age} stará.',
     failed: 'Data se nepodařilo načíst.',
     retry: 'Zkusit znovu',
     beyondForecast: 'Tak daleko dopředu předpověď zatím nesahá.',

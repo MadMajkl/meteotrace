@@ -124,7 +124,7 @@ function describePoint(planPoint, location, lang, units) {
     gustsMatter: jeNarazSilny(windKmh, H.wind_gusts_10m?.[i]),
     precip: formatPrecip(H.precipitation?.[i], units, lang),
     precipProb,
-    precipProbText: precipProb == null ? '—' : `${Math.round(precipProb)} %`,
+    precipProbText: precipProb == null ? '-' : `${Math.round(precipProb)} %`,
     rain: precipProb != null && precipProb >= RAIN_PROBABILITY,
     hazard,
   };
@@ -234,7 +234,7 @@ function dirLong(degrees, lang) {
 
 function dirText(degrees, lang) {
   const key = windDirKey(degrees);
-  return key ? t(`windDir.${key}`, lang) : '—';
+  return key ? t(`windDir.${key}`, lang) : '-';
 }
 
 /** Parametry pro dotaz na předpověď po trase — jen to, co se opravdu použije. */
@@ -393,19 +393,19 @@ export function arrivalSentence(view, cas, lang) {
 
   const casti = [];
   if (cil.condition) casti.push(cil.condition.toLowerCase());
-  if (cil.temp && cil.temp !== '—') casti.push(cil.temp);
-  if (cil.feelsDiffers && cil.feels && cil.feels !== '—') {
+  if (cil.temp && cil.temp !== '-') casti.push(cil.temp);
+  if (cil.feelsDiffers && cil.feels && cil.feels !== '-') {
     casti.push(`${t('now.feelsLike', lang).toLowerCase()} ${cil.feels}`);
   }
-  if (cil.wind && cil.wind !== '—') {
+  if (cil.wind && cil.wind !== '-') {
     // Celým slovem i tady. Věta o příjezdu je to poslední, co si člověk
     // přečte před vyjetím — zkratka „VJV" v ní nemá co dělat.
-    const smerSlovem = cil.windDirLong || (cil.windDir !== '—' ? cil.windDir : '');
+    const smerSlovem = cil.windDirLong || (cil.windDir !== '-' ? cil.windDir : '');
     const smer = smerSlovem ? ` ${smerSlovem}` : '';
     casti.push(`${t('now.wind', lang).toLowerCase()} ${cil.wind}${smer}`);
   }
   // Náraz jen když je citelně nad průměrem — viz `jeNarazSilny()`.
-  if (cil.gustsMatter && cil.gusts && cil.gusts !== '—') {
+  if (cil.gustsMatter && cil.gusts && cil.gusts !== '-') {
     casti.push(`${t('now.gusts', lang).toLowerCase()} ${cil.gusts}`);
   }
 

@@ -286,7 +286,7 @@ export function checkHistoryQuery({ lat, lon, from, to }, today) {
   // Den navíc kvůli časovým pásmům: na východě už může být zítra.
   if (dayMs(to) > dayMs(addDays(today, 1))) throw new Error('Období sahá do budoucnosti.');
   if (daysBetween(from, to) > MAX_DNI) {
-    throw new Error(`Období je delší než ${MAX_DNI} dní — delší se čte po rocích.`);
+    throw new Error(`Období je delší než ${MAX_DNI} dní - delší se čte po rocích.`);
   }
   return {
     lat: roundCoord(bod.lat, KROK_DNY), lon: roundCoord(bod.lon, KROK_DNY), from, to,
