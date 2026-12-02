@@ -577,6 +577,10 @@ export default {
     vtcleaner: 'A safe Windows cleaner',
     itrady: 'Practical tips from the world of IT',
     mailnino: 'An e-mail client that speaks to Czech data boxes',
+    // webnino texts came from Marketing, approved by Miki (2 Dec 2026). It is
+    // a paid service: "Paid service." must stay at the end, never "free".
+    webnino: 'A complete, comfortable email program in your browser. Add the mailboxes you already have, plus Czech data boxes, and your mail is sorted and sent even when your computer is off. Paid service.',
+    webninoAlt: 'webnino - email program in the browser',
     madmajkl: 'Music by Michal Foist — album, videos, songbook',
     madmajklEshop: 'MadMajkl CDs and merch',
   },

@@ -666,6 +666,10 @@ export default {
     vtcleaner: 'Bezpečný čistič Windows',
     itrady: 'Praktické rady a tipy ze světa IT',
     mailnino: 'E-mailový klient, který umí datovky',
+    // Texty webnina dodal Marketing, Miki je schválil (2. 12. 2026). Placená
+    // služba: „Placená služba." na konci musí zůstat, „zdarma" nikdy.
+    webnino: 'Kompletní a komfortní e-mailový program v prohlížeči. Přidáš si schránky, které už máš, i datové schránky a pošta se třídí a odesílá, i když máš vypnutý počítač. Placená služba.',
+    webninoAlt: 'webnino - e-mailový program v prohlížeči',
     madmajkl: 'Hudba Michala Foista — album, klipy, zpěvník',
     madmajklEshop: 'CD a merch MadMajkl',
   },

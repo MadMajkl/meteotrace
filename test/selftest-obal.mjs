@@ -183,6 +183,27 @@ test('🚨 každý odkaz ven ve stránce má rel="noopener"', () => {
   }
 });
 
+test('🚨 karta webnina: za mailniñem, ve všech jazycích řekne, že se platí', async () => {
+  // Placená služba vedle MoBa „zdarma" (2. 12. 2026). Karta to musí říct
+  // v každém jazyce a nic z níže zakázaného na ní stát nesmí.
+  const html = readFileSync(join(WEB, 'index.html'), 'utf8');
+  const karta = /<a\b[^>]*href="https:\/\/webnino\.cz\/"[^>]*>[\s\S]*?<\/a>/.exec(html)?.[0];
+  assert.ok(karta, 'karta webnina chybí');
+  assert.doesNotMatch(karta, /\shidden[\s>]/, 'karta je pro všechny jazyky');
+  assert.match(karta, /src="img\/webnino\.webp"/, 'obrázek u nás, ne z webnino.cz');
+  assert.match(karta, /data-i18n="more\.webnino"/);
+  assert.match(karta, /data-i18n-attr="alt:more\.webninoAlt"/);
+  assert.ok(html.indexOf('href="https://mailnino.cz"') < html.indexOf('href="https://webnino.cz/"'), 'webnino patří hned za mailniño');
+  const { t } = await import('../web/lib/i18n.js');
+  for (const [lang, placena] of [['cs', /Placená služba\.$/], ['en', /Paid service\.$/]]) {
+    const popis = t('more.webnino', lang);
+    assert.match(popis, placena, `${lang}: popis musí říct, že se platí`);
+    for (const zakazane of [/zdarma/i, /\bfree\b/i, /bez reklam/i, /no ads/i, /Kč|€|\$/, /mailni/i, /!/, /—/]) {
+      assert.doesNotMatch(`${popis} ${t('more.webninoAlt', lang)}`, zakazane, `${lang}: ${zakazane}`);
+    }
+  }
+});
+
 /* ============================================================
    SYSTÉMOVÉ OKRAJE (safe area)
 
