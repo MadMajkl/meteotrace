@@ -33,7 +33,8 @@ const zaokrouhli = (x) => (Math.round(x / KROK) * KROK).toFixed(2);
 
 /** Klíč v cache proxy. ⚠️ Předpona, ať se nepotká s klíčem služby. */
 export function klicFaze({ lat, lon }) {
-  return `faze-srazek:${zaokrouhli(lat)},${zaokrouhli(lon)}`;
+  // `2`: od `R56` nese i teploty ve výšce; starý záznam by je neměl.
+  return `faze-srazek2:${zaokrouhli(lat)},${zaokrouhli(lon)}`;
 }
 
 const cislo = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
@@ -61,7 +62,8 @@ export async function fazeProMista({ fetchImpl, base, mista, cache, log = () => 
   url.search = '';
   url.searchParams.set('latitude', chybi.map((i) => mista[i].lat.toFixed(4)).join(','));
   url.searchParams.set('longitude', chybi.map((i) => mista[i].lon.toFixed(4)).join(','));
-  url.searchParams.set('current', 'temperature_2m,wet_bulb_temperature_2m');
+  // Teploty ve výšce kvůli teplé vrstvě (`R56`): mrazu u země navzdory prší.
+  url.searchParams.set('current', 'temperature_2m,wet_bulb_temperature_2m,temperature_925hPa,temperature_850hPa');
   url.searchParams.set('timezone', 'GMT');
 
   try {
@@ -77,6 +79,12 @@ export async function fazeProMista({ fetchImpl, base, mista, cache, log = () => 
       const c = pole[k]?.current;
       const f = { t: cislo(c?.temperature_2m), tw: cislo(c?.wet_bulb_temperature_2m) };
       if (f.t === undefined && f.tw === undefined) return;
+      const t925 = cislo(c?.temperature_925hPa);
+      const t850 = cislo(c?.temperature_850hPa);
+      const vyska = cislo(pole[k]?.elevation);
+      if (t925 !== undefined) f.t925 = t925;
+      if (t850 !== undefined) f.t850 = t850;
+      if (vyska !== undefined) f.vyska = vyska;
       out[i] = f;
       cache?.set(klicFaze(mista[i]), f, TTL_S);
     });

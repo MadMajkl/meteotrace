@@ -266,15 +266,46 @@ export function textDeste(v, lang = 'cs', snih = false) {
 }
 
 /**
- * Bude to sníh? Z teploty v místě (`server/faze-srazek.js`).
+ * Teplá vrstva ve výšce (`R56`): nad ní může mrznout u země, a přesto
+ * PRŠÍ — sníh z mraků v ní roztaje.
  *
- * @param {{tw?: number, t?: number}|null} faze  vlhká a obyčejná teplota (°C)
+ * 🚨 3. 12. 2026 appka v Plzni třikrát ohlásila „začne sněžit" a v Týně
+ * „Právě tu začalo sněžit", ač nespadlo nic, a když v Týně kolem 17:30
+ * opravdu zapršelo, tvrdila „sněží" a mlčela. U země bylo kolem nuly
+ * (vlhká teplota -1 °C), ale v 850 hPa (~1,5 km) +3 až +5 °C a nulová
+ * izoterma ve 2,6 km. Sníh tam dopadnout nemohl; srážky z výšky se
+ * v suchém vzduchu vypařily a sněhový práh (12 dBZ) je chytil.
+ * 26. 11., kdy opravdu sněžilo, bylo v 850 hPa -7 °C.
+ *
+ * 925 hPa (~750 m) jen u míst do `VYSKA_925_M`: výš už je to u země nebo
+ * pod ní a rozhoduje teplota v místě.
+ */
+export const TEPLA_850 = 1;
+export const TEPLA_925 = 2;
+export const VYSKA_925_M = 600;
+
+/** @param {{t850?: number, t925?: number, vyska?: number}|null} faze */
+export function teplaVrstva(faze) {
+  if (Number.isFinite(faze?.t850) && faze.t850 > TEPLA_850) return true;
+  if (Number.isFinite(faze?.t925) && faze.t925 > TEPLA_925 && !(faze.vyska > VYSKA_925_M)) return true;
+  return false;
+}
+
+/**
+ * Bude to sníh? Z teploty v místě a ve výšce (`server/faze-srazek.js`).
+ *
+ * ⚠️ Bez teplot ve výšce (starší cache, zdroj je nevrátil) rozhoduje jen
+ * teplota v místě, jako před `R56`.
+ *
+ * @param {{tw?: number, t?: number, t850?: number, t925?: number, vyska?: number}|null} faze
  * @returns {boolean|null}  `null` = nevíme (teplota chybí)
  */
 export function jeSnih(faze) {
-  if (Number.isFinite(faze?.tw)) return faze.tw <= MRZNE_TW;
-  if (Number.isFinite(faze?.t)) return faze.t <= MRZNE_T;
-  return null;
+  let mrzne = null;
+  if (Number.isFinite(faze?.tw)) mrzne = faze.tw <= MRZNE_TW;
+  else if (Number.isFinite(faze?.t)) mrzne = faze.t <= MRZNE_T;
+  if (mrzne === true && teplaVrstva(faze)) return false;
+  return mrzne;
 }
 
 /**

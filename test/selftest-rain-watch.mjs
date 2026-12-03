@@ -340,3 +340,83 @@ test('🚨 26. 11. 2026 Horšovský Týn: v 11:20 sucho, v 11:30 „Právě tu z
   // Bez teploty: déšť má práh 24 dBZ a ten sníh nepřekročil.
   assert.equal(vTyne('zacalo', null).stav, 'sucho');
 });
+
+/* ============================================================
+   TEPLÁ VRSTVA (R56) — 3. 12. 2026 appka hlásila sníh, nespadlo nic
+   ============================================================ */
+
+import { teplaVrstva, TEPLA_850, TEPLA_925, VYSKA_925_M } from '../web/lib/rain-watch.js';
+
+test('teplaVrstva: 850 hPa nad +1 °C, 925 hPa nad +2 °C jen u nízkých míst, bez údajů ne', () => {
+  assert.equal(teplaVrstva({ t850: TEPLA_850 + 0.1 }), true);
+  assert.equal(teplaVrstva({ t850: TEPLA_850 }), false);
+  assert.equal(teplaVrstva({ t850: -2, t925: TEPLA_925 + 0.1, vyska: 400 }), true);
+  assert.equal(teplaVrstva({ t850: -2, t925: TEPLA_925 + 0.1 }), true, 'výška chybí = nízké místo');
+  assert.equal(teplaVrstva({ t850: -2, t925: TEPLA_925 + 0.1, vyska: VYSKA_925_M + 1 }), false, 'na horách je 925 hPa u země');
+  assert.equal(teplaVrstva({ t: -1, tw: -2 }), false, 'starý záznam bez výšky');
+  assert.equal(teplaVrstva(null), false);
+});
+
+test('🚨 jeSnih: mráz u země a teplo ve výšce = déšť; bez výšky jako dřív', () => {
+  assert.equal(jeSnih({ t: 0.3, tw: -1.4, t925: 1.1, t850: 3.3, vyska: 387 }), false, 'Týn 3. 12. 16:10');
+  assert.equal(jeSnih({ t: -1.2, tw: -2, t925: -3.9, t850: -6.9, vyska: 387 }), true, 'Týn 26. 11.: zima i nahoře');
+  assert.equal(jeSnih({ t: 0.3, tw: -1.4 }), true, 'bez výšky rozhoduje teplota v místě');
+  assert.equal(jeSnih({ t: 4, tw: 3, t850: -5 }), false, 'nad nulou u země sníh nebude ani se zimou nahoře');
+  assert.equal(jeSnih({ t850: 3 }), null, 'bez teploty v místě nevíme');
+});
+
+const VRSTVA = JSON.parse(readFileSync(new URL('./data/tepla-vrstva-2026-12-03.json', import.meta.url), 'utf8'));
+const vrstva = (k, faze = VRSTVA[k].teploty) => {
+  const s = VRSTVA[k];
+  const m = VRSTVA.mista[s.misto];
+  return odpovedDeste(s.podklad, { lat: String(m.lat), lon: String(m.lon), lang: 'cs' }, s.nowMs, faze);
+};
+const jenUZeme = ({ t, tw }) => ({ t, tw });
+
+test('🚨 3. 12. 2026 Plzeň 7:40: s teplotou jen u země „začne sněžit", s teplou vrstvou ticho', () => {
+  // Miki: „appka hlásila v Plzni asi 3× přes den sněžení a nikde nic".
+  // Stanice Plzeň-Mikulka celý den 0 mm; v 850 hPa +4,7 °C.
+  const dřív = vrstva('plzenRano', jenUZeme(VRSTVA.plzenRano.teploty));
+  assert.equal(dřív.stav, 'dest');
+  assert.equal(dřív.druh, 'snih');
+  const ted = vrstva('plzenRano');
+  assert.equal(ted.druh, undefined, 'teplo nahoře → sníh to není');
+  assert.equal(ted.stav, 'sucho', 'na déšť (24 dBZ) ozvěny nestačí');
+});
+
+test('🚨 3. 12. 2026 Týn: v 16:10 žádné „Právě začalo sněžit", v 16:30 „Právě tu začalo pršet"', () => {
+  // Dřív: v 16:10 „Právě tu začalo sněžit" (nic nepadalo), pak „sněží"
+  // a ticho, i když kolem 17:30 opravdu zapršelo.
+  const driv = vrstva('tynOdpoledne', jenUZeme(VRSTVA.tynOdpoledne.teploty));
+  assert.equal(driv.zacalo, true);
+  assert.equal(driv.druh, 'snih');
+  assert.equal(vrstva('tynOdpoledne').stav, 'sucho');
+  const dest = vrstva('tynDest');
+  assert.equal(dest.stav, 'dest');
+  assert.equal(dest.zacalo, true);
+  assert.equal(dest.druh, undefined);
+  assert.equal(dest.text, 'Právě tu začalo pršet. Prádlo a zvířata pod střechu. Podle radaru ČHMÚ.');
+});
+
+test('🚨 26. 11. 2026 sníh zůstává sněhem i s teplotami ve výšce (zima i nahoře)', () => {
+  const zima = { t: 0.1, tw: -0.6, t925: -3.9, t850: -6.9, vyska: 387 };
+  const o = vTyne('zacalo', zima);
+  assert.equal(o.zacalo, true);
+  assert.equal(o.druh, 'snih');
+});
+
+test('🚨 proxy: ptá se i na teploty ve výšce a s teplou vrstvou nehlásí sníh', async () => {
+  zapomenVypadky();
+  const dotazy = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    dotazy.push(u);
+    return { ok: true, status: 200, json: async () => ({ elevation: 237, current: {
+      temperature_2m: 0.1, wet_bulb_temperature_2m: -1.3, temperature_925hPa: 1.5, temperature_850hPa: 3.2 } }) };
+  };
+  const r = await dotazStorm(ll('brno'), { cache: createCache({ maxEntries: 20 }), fetchImpl });
+  assert.match(dotazy[0].searchParams.get('current'), /temperature_850hPa/);
+  assert.match(dotazy[0].searchParams.get('current'), /temperature_925hPa/);
+  assert.equal(r.body.mista[0].dest.druh, undefined, 'teplo nahoře → déšť');
+  assert.equal(r.body.mista[0].dest.stav, 'sucho', 'sněhové ozvěny pod prahem deště');
+});
