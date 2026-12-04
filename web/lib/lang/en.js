@@ -671,6 +671,19 @@ export default {
     radarStorm: 'Thunderstorm, per ČHMÚ radar',
   },
 
+  // Widget for other websites (R57, embed.html). The reader is a visitor of
+  // someone else's site who may never have heard of MeteoTrace.
+  embed: {
+    label: 'Weather for {place}',
+    updated: 'Updated {time}',
+    // Visitor can't fix it, so say only that it will come back.
+    unavailable: 'Weather is unavailable right now, trying again shortly.',
+    // Seen by the web admin while setting the widget up.
+    noPlace: 'Widget needs lat and lon in its address.',
+    source: 'MeteoTrace',
+    sourceTitle: 'Weather on your route - MeteoTrace',
+  },
+
   warnings: {
     title: 'Warnings',
     none: 'No weather warnings right now.',

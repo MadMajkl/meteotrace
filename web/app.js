@@ -84,7 +84,7 @@ const $ = (id) => document.getElementById(id);
 const requests = createRequestGroup();
 
 /** ⚠️ Verze se bumpuje až úplně nakonec a na všech místech najednou. */
-const VERZE = '1.5.17';
+const VERZE = '1.5.18';
 
 // Klíč úložiště je sdílený s předstihem při startu (`start.js`).
 

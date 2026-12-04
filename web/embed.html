@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Widget pro cizí weby (R57). Vkládá se do <iframe>, např.:
+  <iframe src="https://meteotrace.com/embed.html?lat=49.795&lon=12.633&lang=cs&misto=Tachov"
+          title="Počasí Tachov" width="100%" height="190" style="border:0" loading="lazy"></iframe>
+  🚨 Žádné cookies, žádné úložiště, nic od třetích stran — hlídá to CSP níž
+  i selftest-embed.mjs. Data jdou z vlastního /api/widget (R2, R29).
+-->
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>MeteoTrace</title>
+  <link rel="stylesheet" href="embed.css">
+  <script type="module" src="embed.js"></script>
+</head>
+<body>
+  <main id="vlozeni" class="vlozeni" aria-live="polite">
+    <header class="hlava">
+      <span id="misto" class="misto"></span>
+      <a id="zdroj" class="zdroj" href="https://meteotrace.com/" target="_blank" rel="noopener">MeteoTrace</a>
+    </header>
+    <div id="obsah" class="obsah" hidden>
+      <div class="ted">
+        <span id="ikona" class="ikona" aria-hidden="true"></span>
+        <span id="teplota" class="teplota"></span>
+        <div class="popis">
+          <span id="popis" class="slovo"></span>
+          <span id="doplnek" class="doplnek"></span>
+        </div>
+      </div>
+      <p id="veta" class="veta" hidden></p>
+      <ol id="hodiny" class="hodiny"></ol>
+      <p id="aktualizovano" class="aktualizovano"></p>
+    </div>
+    <p id="hlaska" class="hlaska" hidden></p>
+  </main>
+</body>
+</html>

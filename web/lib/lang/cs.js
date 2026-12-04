@@ -782,6 +782,19 @@ export default {
     radarStorm: 'Bouřka podle radaru ČHMÚ',
   },
 
+  // Widget pro cizí weby (R57, embed.html). Čte ho návštěvník cizího webu,
+  // který o MeteoTrace nemusel nikdy slyšet.
+  embed: {
+    label: 'Počasí pro {place}',
+    updated: 'Aktualizováno {time}',
+    // Návštěvník s tím nic neudělá, proto jen to, že se to vrátí.
+    unavailable: 'Počasí se teď nepodařilo načíst, za chvíli to zkusím znovu.',
+    // Uvidí ho správce webu, když widget vkládá.
+    noPlace: 'Widget potřebuje v adrese lat a lon.',
+    source: 'MeteoTrace',
+    sourceTitle: 'Počasí na trase - MeteoTrace',
+  },
+
   warnings: {
     title: 'Výstrahy',
     none: 'Aktuálně nemáme žádné meteo výstrahy.',
