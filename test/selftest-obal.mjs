@@ -850,6 +850,19 @@ test('🚨 budík nesmí chtít oprávnění na PŘESNÝ čas', () => {
     'poloha na pozadí se nežádá (R25) — je zvlášť posuzovaná a zdržela by vydání');
 });
 
+test('🚨 poloha jen HRUBÁ: přesná by chtěla deklaraci na Play (R59)', () => {
+  // Komentář v manifestu FINE zmiňuje (proč ne) — počítá se jen skutečný kód.
+  const manifest = readFileSync(MANIFEST, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  assert.match(manifest, /android\.permission\.ACCESS_COARSE_LOCATION/,
+    'bez hrubé polohy by se systémový dialog neukázal a „Tady" by mlčky nefungovalo');
+  assert.ok(!manifest.includes('ACCESS_FINE_LOCATION'),
+    'přesná poloha chce od 2027 deklaraci v Play Console a appce nic nepřidá');
+  const kt = bezKomentaru(readFileSync(join(dirname(ZPRAVY), 'MainActivity.kt'), 'utf8'));
+  assert.ok(!kt.includes('ACCESS_FINE_LOCATION'),
+    'obal nesmí o přesnou polohu žádat, když ji manifest nemá (žádost by tiše propadla)');
+  assert.match(kt, /ACCESS_COARSE_LOCATION/);
+});
+
 test('🚨 zprávy mají vlastní kanál, aby šly vypnout bez výstrah', () => {
   const kt = readFileSync(ZPRAVY, 'utf8');
   assert.match(kt, /KANAL = "zpravy"/);

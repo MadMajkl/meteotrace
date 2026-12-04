@@ -363,10 +363,16 @@ class MainActivity : AppCompatActivity() {
         private const val HOSTITEL = "appassets.androidplatform.net"
         private const val PUVOD = "https://$HOSTITEL"
 
-        /** Hrubá poloha stačí — appka ukazuje počasí, ne navigaci po metrech. */
+        /**
+         * Hrubá poloha stačí — appka ukazuje počasí, ne navigaci po metrech.
+         *
+         * 🚨 JEN HRUBÁ (R59). Přesná (`ACCESS_FINE_LOCATION`) chce od Google
+         * Play zvláštní deklaraci a nic nepřidá: s „přibližnou polohou"
+         * z Androidu 12+ (≈ 1,6 km) appka fungovala vždycky. Hlídá
+         * `selftest-obal.mjs`; manifest musí sedět s tímhle seznamem.
+         */
         private val POLOHA = arrayOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
         )
 
         /** Kde si obal pamatuje, že se na polohu už jednou ptal (viz `stavPolohy`). */

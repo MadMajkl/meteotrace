@@ -9,10 +9,14 @@
       (`navigator.geolocation`), ale ve WebView musí povolit i ANDROID —
       bez těchhle dvou řádků se systémový dialog nikdy neukáže a poloha
       mlčky nefunguje. Hrubá stačí; appka ukazuje počasí, ne navigaci.
-      Obojí je nepovinné: appka bez polohy funguje, jen se místo hledá ručně.
+      Je nepovinná: appka bez polohy funguje, jen se místo hledá ručně.
+
+      🚨 JEN HRUBÁ (R59). `ACCESS_FINE_LOCATION` chce od Google Play zvláštní
+      deklaraci (termín 28. 1. 2027) a appce nic nepřidá: předpověď, radar
+      i výstrahy počítají v kilometrech a s „přibližnou polohou" z Androidu 12+
+      appka fungovala odjakživa. Nevracet bez nového rozhodnutí.
     -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!--
       Upozornění na výstrahy. Od Androidu 13 se o povolení MUSÍ požádat za
