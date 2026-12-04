@@ -25,8 +25,7 @@ import {
   formatTemp, formatWind, formatWindValue, formatPrecip, formatPressure, formatElevation, windDirKey,
 } from './units.js';
 import { jeNarazSilny, narazTon } from './tile-tone.js';
-import { weatherKey, weatherIcon, weatherKeyWithClouds, weatherIconWithClouds,
-} from './weather-code.js';
+import { weatherKey, weatherIcon, weatherKeyWithClouds, weatherIconWithClouds, isPrecipitation } from './weather-code.js';
 import { moonPhase } from './moon.js';
 import { dayShift } from './when.js';
 import { kodTed } from './radar-now.js';
@@ -300,8 +299,10 @@ export function buildStationView(a) {
         if (i >= hourMs.length) break;
         const pst = H.precipitation_probability?.[i];
         const mm = H.precipitation?.[i];
+        // 🚨 I kód hodiny: mrholení s 0 mm je pořád mrholení (`isPrecipitation`).
         const prsi = (Number.isFinite(pst) && pst >= PRAH_PROCENT)
-          || (Number.isFinite(mm) && mm > 0.2);
+          || (Number.isFinite(mm) && mm > 0.2)
+          || isPrecipitation(H.weather_code?.[i]);
         if (!prsi) continue;
         // Nula hodin = prší teď; o tom se nemluví jako o příchodu.
         if (k === 0) return null;
@@ -330,7 +331,8 @@ export function buildStationView(a) {
         const pst = H.precipitation_probability?.[i];
         const mm = H.precipitation?.[i];
         return (Number.isFinite(pst) && pst >= PRAH_PROCENT)
-          || (Number.isFinite(mm) && mm > 0.2);
+          || (Number.isFinite(mm) && mm > 0.2)
+          || isPrecipitation(H.weather_code?.[i]);
       };
 
       if (!prsiVHodine(iNow)) return { prsiTed: false, hours: null, time: '' };

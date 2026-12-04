@@ -469,7 +469,8 @@ function sPrsenim(mm) {
       // práh právem, protože to znamená „skoro jistě bude mrholit".
       precipitation_probability: mm.map((v) => (v > 0.2 ? 90 : 5)),
       precipitation: mm,
-      weather_code: mm.map((v) => (v > 0 ? 61 : 2)),
+      // Kód jako u skutečného modelu: kapky pod prahem = mrholení (51).
+      weather_code: mm.map((v) => (v > 0.2 ? 61 : v > 0 ? 51 : 2)),
       cloud_cover: mm.map(() => 90),
       wind_speed_10m: mm.map(() => 15),
       wind_direction_10m: mm.map(() => 270),
@@ -510,11 +511,28 @@ test('krátká předpověď nevymyslí konec, který v datech není', () => {
   assert.equal(c.hours, null);
 });
 
-test('mrholení pod prahem se za déšť nepovažuje', () => {
+test('kapky pod prahem BEZ srážkového kódu se za srážky nepovažují', () => {
   // Tentýž práh jako u příchodu deště (0,2 mm), ať si dvě věty o témže
   // počasí neodporují.
-  const c = konec([0.1, 0.1, 0.1]);
+  const f = sPrsenim([0.1, 0.1, 0.1]);
+  f.hourly.weather_code = [3, 3, 3];
+  const c = buildStationView({ forecast: f, lang: 'cs', units: METRIC, nowMs: Date.parse('2026-08-21T11:00:00Z') }).clearSoon;
   assert.equal(c.prsiTed, false);
+});
+
+test('🚨 mrholení podle kódu se počítá i s nulovým úhrnem (R58, Tachov 4. 12. 2026)', () => {
+  // Model dal kód 51 a k němu 0 mm a 0 %. Mrholilo (Miki: „Mrholení sedí"),
+  // a widget vedle toho tvrdil „Příštích 12 hodin nic nespadne".
+  const f = sPrsenim([0, 0, 0, 0]);
+  f.hourly.weather_code = [51, 51, 3, 3];
+  const v = buildStationView({ forecast: f, lang: 'cs', units: METRIC, nowMs: Date.parse('2026-08-21T11:00:00Z') });
+  assert.equal(v.clearSoon.prsiTed, true);
+  assert.equal(v.clearSoon.hours, 2);
+  const g = sPrsenim([0, 0, 0, 0]);
+  g.hourly.weather_code = [3, 3, 51, 51];
+  const w = buildStationView({ forecast: g, lang: 'cs', units: METRIC, nowMs: Date.parse('2026-08-21T11:00:00Z') });
+  assert.equal(w.clearSoon.prsiTed, false);
+  assert.equal(w.rainSoon?.hours, 2);
 });
 
 /* ============================================================

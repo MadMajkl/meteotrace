@@ -663,6 +663,8 @@ export default {
     snowStops: 'Snow eases from {when}',
     keepsRaining: 'Rain for the next 12 hours',
     keepsSnowing: 'Snow for the next 12 hours',
+    drizzleAt: 'Drizzle from {when}',
+    keepsDrizzling: 'Drizzle for the next 12 hours',
     // Neither rain nor snow — "no rain" would be a half-truth in winter.
     dry: 'Dry for the next 12 hours',
     // "Now" from radar (R53): also cites the source (CC BY 4.0).

@@ -769,6 +769,8 @@ export default {
     snowStops: 'Od {when} přestane sněžit',
     keepsRaining: 'Příštích 12 hodin bude pršet',
     keepsSnowing: 'Příštích 12 hodin bude sněžit',
+    drizzleAt: 'Od {when} mrholení',
+    keepsDrizzling: 'Příštích 12 hodin bude mrholit',
     // ⚠️ Ne „bez deště": v zimě by to byla polopravda — sníh je taky srážka.
     dry: 'Příštích 12 hodin nic nespadne',
     // „Teď" podle radaru (R51 i na ploše, R53). Věta zároveň cituje zdroj

@@ -125,6 +125,11 @@ function jeSnih(code) {
   return ['snow', 'heavySnow', 'snowShowers'].includes(weatherKey(code));
 }
 
+/** Jen mrholí? „Bude pršet" by u mrholení přehánělo. */
+function jeMrholeni(code) {
+  return weatherKey(code) === 'drizzle';
+}
+
 /**
  * Věta o srážkách na dvanáct hodin dopředu.
  *
@@ -155,13 +160,15 @@ function vetaOSrazkach(view, nowMs, lang) {
     const snih = jeSnih(view.current.code);
     const ms = Number.isInteger(cs.hours) ? view.hourly[cs.hours]?.timeMs : null;
     if (ms) return { text: tf(snih ? 'widget.snowStops' : 'widget.dryAt', { when: kdy(ms, nowMs, tz, lang) }, lang), do: ms };
-    return { text: t(snih ? 'widget.keepsSnowing' : 'widget.keepsRaining', lang), do: dvanactHodin };
+    const klic = snih ? 'widget.keepsSnowing' : jeMrholeni(view.current.code) ? 'widget.keepsDrizzling' : 'widget.keepsRaining';
+    return { text: t(klic, lang), do: dvanactHodin };
   }
   const rs = view.rainSoon;
   if (rs && Number.isInteger(rs.hours)) {
     const h = view.hourly[rs.hours];
     if (h?.timeMs) {
-      return { text: tf(jeSnih(h.code) ? 'widget.snowAt' : 'widget.rainAt', { when: kdy(h.timeMs, nowMs, tz, lang) }, lang), do: h.timeMs };
+      const klic = jeSnih(h.code) ? 'widget.snowAt' : jeMrholeni(h.code) ? 'widget.drizzleAt' : 'widget.rainAt';
+      return { text: tf(klic, { when: kdy(h.timeMs, nowMs, tz, lang) }, lang), do: h.timeMs };
     }
   }
   return { text: t('widget.dry', lang), do: dvanactHodin };

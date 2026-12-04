@@ -166,6 +166,20 @@ test('sucho: řekne se to, neschová — a platí i pro sníh', () => {
   assert.equal(model(predpoved(), { lang: 'en' }).veta, 'Dry for the next 12 hours');
 });
 
+test('🚨 mrholení s nulovým úhrnem: žádné „nic nespadne" (R58, Tachov 4. 12. 2026)', () => {
+  // Model: kód 51 a k němu 0 mm a 0 %. Mrholilo (Miki: „Mrholení sedí"),
+  // widget vedle „Mrholení" tvrdil „Příštích 12 hodin nic nespadne".
+  const mrholi = { precipitation_probability: 0, precipitation: 0, weather_code: 51 };
+  const doOdpoledne = predpoved({ hodina: (i) => (i >= 12 && i <= 15 ? mrholi : {}), current: { weather_code: 51 } });
+  assert.equal(model(doOdpoledne).popis, 'Mrholení');
+  assert.equal(model(doOdpoledne).veta, 'Od 16:00 sucho');
+  const celyDen = predpoved({ hodina: () => mrholi, current: { weather_code: 51 } });
+  assert.equal(model(celyDen).veta, 'Příštích 12 hodin bude mrholit');
+  assert.equal(model(celyDen, { lang: 'en' }).veta, 'Drizzle for the next 12 hours');
+  const pozdeji = predpoved({ hodina: (i) => (i >= 15 ? mrholi : {}) });
+  assert.equal(model(pozdeji).veta, 'Od 15:00 mrholení');
+});
+
 test('🚨 sníh se jmenuje sníh — za sněžení widget nesmí psát „bude pršet"', () => {
   // Náhled 22. 9. 2026: `rainSoon` a `clearSoon` znají jen pravděpodobnost
   // a úhrn, ne skupenství. Skupenství se bere z kódu té hodiny.

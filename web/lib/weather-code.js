@@ -92,6 +92,19 @@ export function isHazard(code) {
 }
 
 /**
+ * Padá podle kódu něco z nebe? (mrholení, déšť, sníh, přeháňky, bouřka)
+ *
+ * 🚨 Model umí dát kód „mrholení" a k němu 0 mm a 0 % (Tachov 4. 12. 2026,
+ * celé dopoledne 51 při nulovém úhrnu). Mrholení přitom opravdu bylo
+ * (Miki: *„Mrholení sedí"*) a widget vedle něj tvrdil „Příštích 12 hodin
+ * nic nespadne". Kód je proto stejně platný důkaz srážek jako úhrn.
+ */
+export function isPrecipitation(code) {
+  return ['drizzle', 'freezingRain', 'rain', 'heavyRain', 'snow', 'heavySnow',
+          'rainShowers', 'snowShowers', 'thunderstorm', 'hailstorm'].includes(weatherKey(code));
+}
+
+/**
  * Kolik nízké a střední oblačnosti ještě znamená „slunce je vidět".
  *
  * ⚠️ Nízký mrak slunce zakryje, vysoký ho jen zastře. Třicet procent
