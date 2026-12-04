@@ -8,12 +8,51 @@
 'use strict';
 
 import { t } from './lib/i18n.js';
-import { parametryVlozeni, adresaDat, obsahVlozeni, OBNOVA_MS } from './lib/embed.js';
+import {
+  parametryVlozeni, adresaDat, obsahVlozeni, OBNOVA_MS, barvyVlozeni, zpravaVysky,
+} from './lib/embed.js';
 
 const $ = (id) => document.getElementById(id);
 const par = parametryVlozeni(location.search);
 
 document.documentElement.lang = par.lang;
+
+// Barvy vzhledu cizího webu. Přes CSSOM, ne atributem `style` — ten by CSP
+// (`style-src 'self'`) zakázala.
+{
+  const { barvy, zamitnuto } = barvyVlozeni(location.search);
+  const koren = document.documentElement.style;
+  if (barvy.pozadi) koren.setProperty('--pozadi', barvy.pozadi);
+  if (barvy.text) koren.setProperty('--text', barvy.text);
+  if (barvy.akcent) koren.setProperty('--akcent', barvy.akcent);
+  // Správce webu se to musí dozvědět — jinak by to vypadalo, že parametr nefunguje.
+  for (const z of zamitnuto) console.warn(`MeteoTrace widget: barvu nepoužiju (${z}).`);
+}
+
+/**
+ * Přirozená výška obsahu. Za běžného stavu se widget natahuje na celou výšku
+ * iframu (`min-height: 100vh`, „Aktualizováno“ dole); na chvíli měření se
+ * to vypne třídou `meri` — bez vykreslení mezi tím, takže nic neblikne.
+ */
+function prirozenaVyska() {
+  const html = document.documentElement;
+  html.classList.add('meri');
+  const h = $('vlozeni').getBoundingClientRect().height;
+  html.classList.remove('meri');
+  return h;
+}
+
+let poslanaVyska = 0;
+/** Pošle rodiči výšku, jen když se změnila a jen když widget v iframu je. */
+function hlasVysku() {
+  if (window.parent === window) return;
+  const zprava = zpravaVysky(prirozenaVyska());
+  if (!zprava || zprava.vyska === poslanaVyska) return;
+  poslanaVyska = zprava.vyska;
+  window.parent.postMessage(zprava, '*');
+}
+// Změna šířky iframu (otočení telefonu, jiné rozvržení patičky) zalomí text jinak.
+addEventListener('resize', hlasVysku);
 $('zdroj').title = t('embed.sourceTitle', par.lang);
 $('zdroj').textContent = t('embed.source', par.lang);
 
@@ -24,6 +63,7 @@ function hlaska(text) {
   const h = $('hlaska');
   h.textContent = text;
   h.hidden = !text;
+  hlasVysku();
 }
 
 function nakresli() {
@@ -59,6 +99,7 @@ function nakresli() {
   }));
   $('aktualizovano').textContent = o.aktualizovano;
   $('obsah').hidden = false;
+  hlasVysku();
   return true;
 }
 

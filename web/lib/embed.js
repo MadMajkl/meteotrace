@@ -47,6 +47,107 @@ export function parametryVlozeni(search) {
   return { lat, lon, lang, misto, ok: isUsablePoint({ lat, lon }) };
 }
 
+/**
+ * Kontrast, pod kterým se barvy cizího webu NEPOUŽIJÍ (WCAG AA pro běžný
+ * text). Widget nese čísla a slova o počasí, ne ozdobu: nečitelná teplota
+ * je horší než bílý widget na béžové patičce.
+ */
+export const MIN_KONTRAST = 4.5;
+
+/** `#abc`, `abc`, `#aabbcc`, `aabbcc` → `#aabbcc`; jinak null. */
+function hex(v) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v ?? '').trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1];
+  return `#${h.toLowerCase()}`;
+}
+
+/** Relativní jas podle WCAG 2.x. */
+function jas(barva) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(barva.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Kontrastní poměr dvou barev `#rrggbb` (1–21). */
+export function kontrast(a, b) {
+  const [x, y] = [jas(a), jas(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** Výchozí barvy = světlý motiv appky (`embed.css`). */
+export const VYCHOZI_BARVY = Object.freeze({ pozadi: '#ffffff', text: '#16202b', akcent: '#1877cc' });
+
+/**
+ * Barvy vzhledu cizího webu z adresy iframu: `pozadi`, `text`, `akcent`
+ * (hex, s `#` zakódovaným jako `%23`, nebo bez něj — holé `#` v adrese je
+ * kotva a prohlížeč by ho serveru vůbec neposlal).
+ *
+ * Pravidlo sítě (Publisher, 4. 12. 2026): dlaždice cizích věcí na webu nesou
+ * barvy vzhledu webu. Web má 5 vzhledů a předává barvy aktivního.
+ *
+ * 🚨 Nečitelnou kombinaci widget NEPŘEVEZME a ŘEKNE to (`zamitnuto` →
+ * varování v konzoli správci webu). Mlčky přijatá by vypadala jako vada
+ * widgetu, mlčky zahozená jako nefunkční parametr.
+ *
+ * @param {URLSearchParams|string} search
+ * @returns {{barvy: {pozadi?:string, text?:string, akcent?:string}, zamitnuto: string[]}}
+ *   `barvy` jen ty, které se použijí; co chybí, zůstává výchozí.
+ */
+export function barvyVlozeni(search) {
+  const p = search instanceof URLSearchParams ? search : new URLSearchParams(search || '');
+  const zamitnuto = [];
+  const cti = (jmeno) => {
+    if (!p.has(jmeno)) return null;
+    const h = hex(p.get(jmeno));
+    if (!h) zamitnuto.push(`${jmeno}: „${p.get(jmeno)}“ není barva (čekám hex, např. f5efe4)`);
+    return h;
+  };
+  const zadane = { pozadi: cti('pozadi'), text: cti('text'), akcent: cti('akcent') };
+  const pozadi = zadane.pozadi || VYCHOZI_BARVY.pozadi;
+  const text = zadane.text || VYCHOZI_BARVY.text;
+  const barvy = {};
+
+  if (zadane.pozadi || zadane.text) {
+    const k = kontrast(pozadi, text);
+    if (k >= MIN_KONTRAST) {
+      if (zadane.pozadi) barvy.pozadi = pozadi;
+      if (zadane.text) barvy.text = text;
+    } else {
+      zamitnuto.push(`text ${text} na pozadí ${pozadi} má kontrast ${k.toFixed(2)}, potřeba aspoň ${MIN_KONTRAST}`);
+    }
+  }
+  if (zadane.akcent) {
+    const naPozadi = barvy.pozadi || VYCHOZI_BARVY.pozadi;
+    const k = kontrast(zadane.akcent, naPozadi);
+    if (k >= MIN_KONTRAST) barvy.akcent = zadane.akcent;
+    else zamitnuto.push(`akcent ${zadane.akcent} na pozadí ${naPozadi} má kontrast ${k.toFixed(2)}, potřeba aspoň ${MIN_KONTRAST}`);
+  }
+  return { barvy, zamitnuto };
+}
+
+/**
+ * Zpráva rodičovské stránce o přirozené výšce widgetu (`postMessage`).
+ *
+ * Výška iframu je na cizím webu pevná, obsah ne: na 340 px má widget kolem
+ * 250 px, na 280 px víc (zalomená věta), při výpadku méně. Kdo si na svůj
+ * web přidá posluchače z komentáře v `embed.html`, má výšku vždy přesnou;
+ * kdo ne, nic se mu nemění.
+ *
+ * Zpráva nese JEN číslo, nic o návštěvníkovi — proto smí jít na `*`
+ * (cizí web neznáme předem).
+ */
+export const TYP_VYSKY = 'meteotrace:vyska';
+
+/** @returns {{type:string, vyska:number}|null} null = neposílat (nesmysl) */
+export function zpravaVysky(px) {
+  const vyska = Math.ceil(Number(px));
+  if (!Number.isFinite(vyska) || vyska < 40 || vyska > 2000) return null;
+  return { type: TYP_VYSKY, vyska };
+}
+
 /** Adresa dat pro widget (vlastní `/api`, `R2`). */
 export function adresaDat({ lat, lon, lang }) {
   const q = new URLSearchParams({ lat: String(lat), lon: String(lon), lang });

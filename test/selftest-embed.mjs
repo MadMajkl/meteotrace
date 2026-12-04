@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import {
   parametryVlozeni, adresaDat, obsahVlozeni, casVydani,
   EMBED_HODIN, MAX_DELKA_MISTA, OBNOVA_MS,
+  barvyVlozeni, kontrast, MIN_KONTRAST, VYCHOZI_BARVY, zpravaVysky, TYP_VYSKY,
 } from '../web/lib/embed.js';
 import { widgetModel } from '../web/lib/widget.js';
 import { METRIC } from '../web/lib/units.js';
@@ -171,6 +172,62 @@ test('🚨 CSP pustí jen vlastní doménu a stránka nic cizího nenačítá', 
     assert.ok(!/https?:/.test(a) || a === 'href="https://meteotrace.com/"', a);
   }
   assert.match(bezKomentaru, /target="_blank" rel="noopener"/);
+});
+
+test('kontrast podle WCAG: černá na bílé 21, stejné barvy 1', () => {
+  assert.equal(kontrast('#000000', '#ffffff'), 21);
+  assert.equal(kontrast('#ffffff', '#000000'), 21);
+  assert.equal(kontrast('#777777', '#777777'), 1);
+  // Výchozí barvy samy musí projít, jinak by widget zahodil i vlastní motiv.
+  assert.ok(kontrast(VYCHOZI_BARVY.text, VYCHOZI_BARVY.pozadi) >= MIN_KONTRAST);
+  assert.ok(kontrast(VYCHOZI_BARVY.akcent, VYCHOZI_BARVY.pozadi) >= MIN_KONTRAST);
+});
+
+test('barvy vzhledu webu: hex s %23 i bez, krátký i dlouhý tvar', () => {
+  const { barvy, zamitnuto } = barvyVlozeni('?lat=49.8&lon=12.6&pozadi=f5efe4&text=%233B2F22&akcent=8a4b16');
+  assert.deepEqual(barvy, { pozadi: '#f5efe4', text: '#3b2f22', akcent: '#8a4b16' });
+  assert.deepEqual(zamitnuto, []);
+  assert.deepEqual(barvyVlozeni('?pozadi=000&text=fff').barvy, { pozadi: '#000000', text: '#ffffff' });
+  assert.deepEqual(barvyVlozeni('?lat=49.8&lon=12.6').barvy, {}, 'bez parametrů zůstanou výchozí');
+});
+
+test('🚨 nečitelné barvy widget nepřevezme a ŘEKNE proč', () => {
+  // Béžová na béžové: teplota by nešla přečíst.
+  const a = barvyVlozeni('?pozadi=f5efe4&text=e8dcc8');
+  assert.deepEqual(a.barvy, {});
+  assert.match(a.zamitnuto.join(), /kontrast/);
+  // Jen pozadí, tmavé: výchozí tmavý text by na něm zmizel.
+  const b = barvyVlozeni('?pozadi=1b1b1b');
+  assert.deepEqual(b.barvy, {});
+  assert.equal(b.zamitnuto.length, 1);
+  // Akcent se měří proti pozadí, které se OPRAVDU použije.
+  const c = barvyVlozeni('?pozadi=1b1b1b&text=eeeeee&akcent=1a1a6e');
+  assert.deepEqual(c.barvy, { pozadi: '#1b1b1b', text: '#eeeeee' });
+  assert.match(c.zamitnuto.join(), /akcent/);
+  // Nesmysl a pokus o vložení CSS.
+  const d = barvyVlozeni('?pozadi=red&text=000;background:url(x)');
+  assert.deepEqual(d.barvy, {});
+  assert.equal(d.zamitnuto.length, 2);
+});
+
+test('zpráva o výšce: celé pixely nahoru, nesmysl se neposílá', () => {
+  assert.deepEqual(zpravaVysky(205.2), { type: TYP_VYSKY, vyska: 206 });
+  assert.equal(TYP_VYSKY, 'meteotrace:vyska', 'typ zprávy je v návodu na cizím webu, neměnit');
+  for (const zle of [NaN, 0, 10, 5000, 'x', undefined]) assert.equal(zpravaVysky(zle), null, String(zle));
+});
+
+test('🚨 výška jde rodiči jen jako číslo, barvy jen přes CSSOM (CSP)', () => {
+  const s = web('embed.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.match(s, /window\.parent\.postMessage\(zprava, '\*'\)/);
+  assert.ok(!/postMessage\([^)]*(location|document|posledni)/.test(s), 'rodič nesmí dostat nic jiného než výšku');
+  assert.match(s, /setProperty\('--pozadi'/);
+  assert.ok(!s.includes('setAttribute(\'style\''), 'atribut style by CSP zakázala');
+  const css = web('embed.css');
+  assert.match(css, /\.meri \.vlozeni \{ min-height: 0; \}/, 'bez toho by se měřila výška iframu, ne obsahu');
+  // Natvrdo zapsaná barva mimo proměnné by přebila barvy webu.
+  const mimoKoren = css.replace(/:root \{[\s\S]*?\}/, '');
+  assert.ok(!/#[0-9a-f]{3,6}\b/i.test(mimoKoren), 'barvy jen přes proměnné');
+  assert.match(web('embed.html'), /meteotrace:vyska/, 'návod pro správce webu v komentáři');
 });
 
 test('jazykové texty widgetu existují v en i cs', async () => {

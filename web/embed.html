@@ -2,7 +2,25 @@
 <!--
   Widget pro cizí weby (R57). Vkládá se do <iframe>, např.:
   <iframe src="https://meteotrace.com/embed.html?lat=49.795&lon=12.633&lang=cs&misto=Tachov"
-          title="Počasí Tachov" width="100%" height="190" style="border:0" loading="lazy"></iframe>
+          title="Počasí Tachov" width="100%" height="250" style="border:0" loading="lazy"></iframe>
+
+  VÝŠKA: obsah má na šířce 260–380 px obvykle 200–210 px, s větou o srážkách
+  na dva řádky nebo s jiným systémovým písmem až ~245 px. Bez skriptu dej
+  height="250" (volné místo zůstane nad „Aktualizováno“). PŘESNOU výšku
+  dostaneš skriptem na svém webu: widget po každém nakreslení a změně šířky
+  pošle rodiči zprávu {type: "meteotrace:vyska", vyska: <px>}:
+  <script>
+    addEventListener('message', (e) => {
+      if (e.origin !== 'https://meteotrace.com' || e.data?.type !== 'meteotrace:vyska') return;
+      for (const f of document.querySelectorAll('iframe[src^="https://meteotrace.com/embed.html"]'))
+        if (f.contentWindow === e.source) f.style.height = e.data.vyska + 'px';
+    });
+  </script>
+
+  BARVY vzhledu webu (nepovinné), hex bez # nebo s %23: &pozadi=f5efe4&text=3b2f22&akcent=8a4b16
+  Tlumený text a čáry se dopočítají. Kombinaci s kontrastem pod 4,5 : 1
+  widget nepřevezme (zůstanou výchozí barvy) a napíše proč do konzole.
+  Při přepnutí vzhledu stačí iframu změnit `src` (data drží CDN, nic to nestojí).
   🚨 Žádné cookies, žádné úložiště, nic od třetích stran — hlídá to CSP níž
   i selftest-embed.mjs. Data jdou z vlastního /api/widget (R2, R29).
 -->
